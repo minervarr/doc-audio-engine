@@ -1,0 +1,140 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{quote}
+\textbf{REFACTOR 2026-12-26 (read first).} \texttt{src\_AudioEngine} now holds only the essential code (see its \texttt{ESSENCE.tex}).
+Moved: \texttt{core/include} -\textgreater{} \texttt{include}, \texttt{core/src} -\textgreater{} \texttt{src} (no \texttt{core/} wrapper); \texttt{scripts/\{linux,windows\}} and
+\texttt{initialize\_files.py} -\textgreater{} \texttt{test\_AudioEngine/scripts/} (they build/test from there); the submodule \texttt{platform/android}
+(repo \texttt{src\_android\_AudioEngine}, kept on GitHub) -\textgreater{} recipe \texttt{doc\_AudioEngine/ANDROID\_RECIPE.tex} + runnable copy
+\texttt{test\_AudioEngine/android\_example/}. Build now: \texttt{test\_AudioEngine/scripts/linux/build.sh}. Paths below older than this note may still say \texttt{core/} or \texttt{platform/android}.
+\end{quote}
+
+\section{Desktop Linux build}\label{desktop-linux-build}
+
+\texttt{scripts/} holds only the build launcher --- all source lives in \texttt{core/},
+\texttt{backends/}, and \texttt{tools/}, and the whole desktop build is defined by the repo
+root \texttt{CMakeLists.txt}.
+
+\begin{verbatim}
+scripts/linux/build.sh      # configures + builds -> <repo>/build/linux
+\end{verbatim}
+
+Prerequisites: \texttt{cmake} ≥ 3.22, \texttt{ninja}, a C++17 compiler, \texttt{alsa-lib}
+headers, and --- for the JACK backend --- \texttt{jack2} dev headers. \textbf{Do not build
+against pipewire-jack}; after building, verify with:
+
+\begin{verbatim}
+ldd ../../build/linux/capture_jack_to_wav | grep jack
+# must resolve to jack2's libjack.so.0, nothing containing "pipewire"
+\end{verbatim}
+
+\subsection{Backends (full-duplex)}\label{backends-full-duplex}
+
+Each backend implements the shared core interfaces: \texttt{ae::AudioSource} for
+capture (\texttt{configure\ -\textgreater{}\ start\ -\textgreater{}\ read\ -\textgreater{}\ stop}) and \texttt{ae::AudioSink} for playback
+(\texttt{configure\ -\textgreater{}\ start\ -\textgreater{}\ write\ -\textgreater{}\ stop}).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Backend & Source files & Path to the hardware \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+USB DAC/ADC & \texttt{backends/usb/usb\_audio.*} (+ \texttt{usb\_io.h} adapters) & libusb straight to the device (UAC1/UAC2), bypassing every sound layer \\
+ALSA & \texttt{backends/alsa/alsa\_source.*}, \texttt{alsa\_sink.*} & direct \texttt{hw:} device access, no sound server (Audacity-style) \\
+JACK2 & \texttt{backends/jack/jack\_source.*}, \texttt{jack\_sink.*} & client of the \textbf{running} \texttt{jackd} you started (e.g. via qjackctl); never auto-spawns a server \\
+\end{longtable}
+}
+
+\subsection{Smoke tools}\label{smoke-tools}
+
+\begin{verbatim}
+# list / capture (AudioSource)
+list_usb_devices                              # UAC devices via libusb
+capture_usb_to_wav  <vid> <pid> <s> <out.wav>
+list_alsa_devices                             # capture-capable hw:N,D
+capture_alsa_to_wav <hw:N,D> <s> <out.wav>
+list_jack_ports                               # needs jackd running
+capture_jack_to_wav <s> <out.wav> [channels]
+
+# play (AudioSink) — integer-PCM WAV in
+play_wav_to_alsa    <hw:N,D> <in.wav>
+play_wav_to_jack    <in.wav>                  # needs jackd running
+\end{verbatim}
+
+Note: ALSA \texttt{hw:} access and a running jackd are mutually exclusive on the
+same card --- while jackd holds the device, use the JACK backend.
+
+USB capture/playback may need permissions: either run once with sudo to
+confirm, or install a udev rule granting your user access to the DAC\textquotesingle s vid/pid.
+
+\end{document}

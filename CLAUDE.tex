@@ -1,0 +1,346 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{quote}
+\textbf{REFACTOR 2026-12-26 (read first).} \texttt{src\_AudioEngine} now holds only the essential code (see its \texttt{ESSENCE.tex}).
+Moved: \texttt{core/include} -\textgreater{} \texttt{include}, \texttt{core/src} -\textgreater{} \texttt{src} (no \texttt{core/} wrapper); \texttt{scripts/\{linux,windows\}} and
+\texttt{initialize\_files.py} -\textgreater{} \texttt{test\_AudioEngine/scripts/} (they build/test from there); the submodule \texttt{platform/android}
+(repo \texttt{src\_android\_AudioEngine}, kept on GitHub) -\textgreater{} recipe \texttt{doc\_AudioEngine/ANDROID\_RECIPE.tex} + runnable copy
+\texttt{test\_AudioEngine/android\_example/}. Build now: \texttt{test\_AudioEngine/scripts/linux/build.sh}. Paths below older than this note may still say \texttt{core/} or \texttt{platform/android}.
+\end{quote}
+
+\section{SPLIT LAYOUT (2026-12-25) - read this first}\label{split-layout-2026-12-25---read-this-first}
+
+\texttt{audio\_engine} was divided into three independent sibling repositories. The body of this file below is
+kept as it was and uses the OLD paths; translate them with this table.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Old path (audio\_engine) & New location \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{core/\ api/\ backends/\ cmake/\ platform/\ scripts/\ third\_party/\{flac,libusb,*-config\}} \texttt{CMakeLists.txt\ initialize\_files.py\ manifest.json\ LICENSE\ .gitmodules} & \texttt{src\_AudioEngine/} (same relative path) \\
+\texttt{tests/\ tools/} (dsp\_null\_test, dsp\_bench, a2dp\_sbc\_test, requantize\_test, ring\_buffer\_test, nava\_decoder\_test, smoke tools, \texttt{check\_test\_catalog.py}, \texttt{lean\_check.sh}) & \texttt{test\_AudioEngine/} (same relative path) \\
+\texttt{docs/*} (manual, baseline, E3\_inventory.tex) & \texttt{doc\_AudioEngine/} (without the \texttt{docs/} level: \texttt{manual/}, \texttt{baseline/}) \\
+\texttt{proofs/} (Lean, AeProofs) & \texttt{doc\_AudioEngine/proofs/} \\
+\texttt{CLAUDE.md}, \texttt{README.md}, \texttt{scripts/linux/README.md}, \texttt{third\_party/README.md} & \texttt{doc\_AudioEngine/} (\texttt{notes/} for the last two) \\
+\texttt{git\_wrapper} (binary tracked in the old repo) & not copied; use the system \texttt{/usr/bin/git\_wrapper} \\
+\end{longtable}
+}
+
+Build and test now (siblings in one folder):
+
+\begin{verbatim}
+git -C src_AudioEngine submodule update --init         # libusb + libFLAC
+python3 src_AudioEngine/initialize_files.py            # mpg123 + LAME (MP3)
+cmake -S test_AudioEngine -B build -G Ninja            # Debug by default; add -DAE_NAVA_DIR=<musicAudioCreator> for nava_decoder_test
+cmake --build build && ctest --test-dir build --output-on-failure
+\end{verbatim}
+
+\texttt{test\_AudioEngine} finds the engine via cache variable \texttt{AE\_SRC\_DIR} (default \texttt{../src\_AudioEngine}) and
+this repository via \texttt{AE\_DOC\_DIR} (default \texttt{../doc\_AudioEngine}). The engine alone: \texttt{cmake\ -S\ src\_AudioEngine}.
+Consumers set \texttt{AE\_NAVA\_DIR}/engine path to \texttt{src\_AudioEngine} instead of \texttt{audio\_engine}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{CLAUDE.md}\label{claudemd}
+
+Guidance for Claude Code (claude.ai/code) working in this repository. Read this
+before making architectural decisions --- it captures the engine\textquotesingle s long-term
+vision so future work doesn\textquotesingle t drift.
+
+\section{audio\_engine --- cross-platform bit-perfect audio engine}\label{audio_engine--cross-platform-bit-perfect-audio-engine}
+
+A pure-C++ audio engine consumed as a first-party library by applications on
+\textbf{Linux, Android, and Windows}. One platform-agnostic core; every platform is
+an equal peer. The engine\textquotesingle s job is the audio pipeline:
+
+\begin{verbatim}
+SOURCE  ─►  BUFFER  ─►  DSP  ─►  SINK
+(device / decoder → engine)   (RT-safe)   (EQ / convert)   (engine → device)
+\end{verbatim}
+
+The crown jewel is \textbf{direct USB} (libusb UAC1/UAC2), bypassing every OS sound
+layer for a bit-perfect path; ALSA and JACK2 are the desktop device backends;
+AAudio (Android) and WASAPI (Windows) follow.
+
+\subsection{Build \& test commands}\label{build--test-commands}
+
+\begin{verbatim}
+git submodule update --init --recursive    # libusb + libFLAC (submodules)
+python3 initialize_files.py                 # fetch mpg123 + LAME (MP3, not committed)
+scripts/linux/build.sh                 # desktop: cmake+ninja -> build/linux/
+scripts/windows/build.ps1              # desktop Windows (parked) -> build/windows/
+platform/android/gradlew assembleRelease   # Android AAR -> build via Gradle
+\end{verbatim}
+
+\textbf{DSP tests (\texttt{tests/}, Debug-only, run directly --- no ctest, no framework):}
+
+\begin{verbatim}
+dsp_null_test    # bit-exactness gate — MUST pass before any DSP change lands
+dsp_bench        # ns/sample for the same paths
+\end{verbatim}
+
+\texttt{dsp\_null\_test} holds frozen copies of every DSP path as it stood before the
+optimization work and asserts the live code still produces \textbf{identical} output
+--- not close, identical. It covers \texttt{EqProcessor} (all encodings, 1--8 channels,
+1--10 filters), the USB wire packing, \texttt{ae::TpdfQuantizer}, \texttt{RingBuffer}\textquotesingle s
+wraparound contract, and validates the inline rounding in \texttt{core/dsp/round.h}
+against glibc over every IEEE tie plus 10M random doubles. Convention matches
+\texttt{core/tests/*.cc} in vk\_canvas: plain \texttt{assert()}, \texttt{\#undef\ NDEBUG}, no framework.
+
+\textbf{First-time setup:} run \texttt{git\ submodule\ update\ -\/-init} (libusb, libFLAC) and
+\texttt{python3\ initialize\_files.py} (downloads mpg123 + LAME --- their source is \emph{not}
+committed; see \texttt{third\_party/README.md}). The Android build hard-errors with the
+fetch instruction if the MP3 source is absent.
+
+Android needs: JDK 17, Android SDK (platform 35, build-tools 35.0.0),
+NDK 29.0.14206865, CMake 3.22.1. No Android Studio --- the Gradle project is
+CLI-driven (wrapper committed). Desktop needs cmake ≥ 3.22, ninja, a C++17
+compiler, ALSA headers, and jack2 dev headers (NEVER pipewire-jack).
+\texttt{initialize\_files.py} is pure Python 3 stdlib (no pip deps).
+
+\subsection{Architecture --- the big picture}\label{architecture--the-big-picture}
+
+\textbf{The seam: \texttt{ae::Engine} (C++) behind a stable C ABI (\texttt{api/include/audio\_engine.h}).}
+Every host app on every OS talks only to this C boundary. The engine is 100\%
+modern C++ inside; the boundary is \texttt{extern\ "C"} for ABI stability and trivial
+binding (JNI, P/Invoke, machine-generated glue). A host app cannot tell --- and
+must not need to know --- what platform backends are underneath.
+
+\textbf{IO is abstracted by three interfaces in \texttt{core/include/core/}:}
+\texttt{ae::AudioSource} (device/decoder → engine), \texttt{ae::AudioSink} (engine → device),
+and the decoder seam. Backends implement these; the engine orchestrates them.
+
+\subsection{Architectural directives (agreed --- do not drift)}\label{architectural-directives-agreed--do-not-drift}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Monorepo separated by concern}, root named after the product:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{core/} --- pure C++17, \texttt{std::} only, \textbf{zero OS/JVM/third-party headers}.
+    Public contracts in \texttt{core/include/core/}, impl in \texttt{core/src/}.
+  \item
+    \texttt{api/} --- the shipped \textbf{C ABI} (\texttt{include/audio\_engine.h}) + its C++ impl
+    (\texttt{src/}), wrapping \texttt{ae::Engine}.
+  \item
+    \texttt{backends/} --- OS/library-specific IO. \texttt{usb/} \texttt{alsa/} \texttt{jack/}
+    \texttt{bluetooth/} (desktop), \texttt{aaudio/} \texttt{mediacodec/} (Android), \texttt{wasapi/}
+    (Windows, parked), \texttt{dsd/} (DFF/DSF + DoP), \texttt{flac/} (native FLAC decode +
+    encode via vendored libFLAC), \texttt{mp3/} (native MP3 decode via libmpg123 +
+    encode via LAME).
+    \texttt{bluetooth/} is A2DP from the SOURCE side and is the one backend that
+    registers a service on the system: it publishes its own
+    \texttt{org.bluez.MediaEndpoint1} over sd-bus, negotiates SBC, encodes with
+    libsbc and writes RTP to the AVDTP socket --- rather than handing PCM to a
+    sound server that would resample, mix and attenuate before its own
+    encoder saw it. Gated on \texttt{SDBUS\_FOUND\ AND\ SBC\_FOUND}, so a machine
+    without those headers simply has no \texttt{ae\_bluetooth} target.
+    Its negotiation half (\texttt{a2dp\_sbc.h/.cpp}) is PURE and stays that way:
+    \texttt{a2dp\_sbc\_test} links that one file and asserts against capability bytes
+    read off real headphones, on any machine, with no library behind it.
+    Consequence worth knowing before debugging it: \textbf{one A2DP transport per
+    device}, owned by whoever registered the endpoint BlueZ configured --- so
+    PipeWire holding the headphones means we cannot have them, and the
+    backend reports that rather than streaming to nothing.
+  \item
+    \texttt{platform/} --- per-platform build systems that need \textbf{more than a
+    compiler} (currently \texttt{android/}, a self-contained Gradle project).
+  \item
+    \texttt{scripts/} --- thin build entry points for platforms that need only
+    cmake+ninja+a compiler (\texttt{linux/}, \texttt{windows/}). \textbf{No source, ever.}
+  \item
+    \texttt{tools/} --- desktop smoke-test executables. \texttt{tests/}, \texttt{third\_party/}.
+  \end{itemize}
+\item
+  \textbf{Driver-abstraction / single-includer rule.} \texttt{core/} includes no OS or
+  library headers. Each backend is the \textbf{only} place that includes its
+  library: only \texttt{backends/alsa/*} includes \texttt{\textless{}alsa/asoundlib.h\textgreater{}}, only
+  \texttt{backends/mediacodec/*} includes \texttt{\textless{}media/NdkMediaCodec.h\textgreater{}}, etc.
+\item
+  \textbf{Public vs private headers.} A module\textquotesingle s public contracts live in
+  \texttt{\textless{}module\textgreater{}/include/\textless{}module\textgreater{}/}; implementation in \texttt{\textless{}module\textgreater{}/src/}. Consumers
+  include the self-documenting path, e.g. \texttt{\#include\ "core/audio\_sink.h"}.
+\item
+  \textbf{Platform isolation, \textasciitilde95\% platform-agnostic.} All platforms are EQUAL
+  PEERS; each has its own build entry (\texttt{platform/android/} or
+  \texttt{scripts/\textless{}os\textgreater{}/}) outputting to \texttt{build/\textless{}platform\textgreater{}/}. \textbf{Never} put
+  platform-named files at the repo root; no platform is "the" project. Small
+  OS quirks inside an otherwise-portable component go in an \texttt{os/} subfolder.
+\item
+  \textbf{The engine library ships 100\% C++ --- zero \texttt{.java}.} On Android, decode is
+  \texttt{AMediaCodec}, output/capture is AAudio, USB is libusb over a file
+  descriptor. Any JNI bridge is written in \textbf{C++} (JNIEnv from \texttt{\textless{}jni.h\textgreater{}}),
+  not a \texttt{.java} file. The only Java that ever exists is in the \emph{consuming
+  app} (its UI, and resolving a \texttt{content://} Uri → fd) --- never in the engine.
+  This is "Java only where the OS forces the app\textquotesingle s hand," honored completely.
+\item
+  \textbf{AI-friendly public surface.} Flat C ABI, opaque handle, integer result
+  codes + \texttt{ae\_result\_str()}. Explicit units in names (\texttt{\_hz}, \texttt{\_ms}, \texttt{\_db\_q8},
+  \texttt{\_bytes}). One responsibility per file, small files. Doc-comments state
+  threading, ownership, and pre/postconditions.
+\item
+  \textbf{JACK must be real jack2 \texttt{libjack}, NEVER pipewire-jack.} Verify after
+  building: \texttt{ldd\ build/linux/\textless{}jack\ tool\textgreater{}\ \textbar{}\ grep\ jack} must resolve to
+  jack2\textquotesingle s \texttt{libjack.so.0} and never mention pipewire.
+\item
+  \textbf{Manifest rule.} Folder names describe \emph{architecture}; project metadata
+  lives in root \texttt{manifest.json}, never encoded in folder names.
+\item
+  \textbf{DSP is bit-reproducible across platforms, and optimizations prove it.}
+  Two standing rules in \texttt{core/dsp/}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{No fused multiply-add on the signal path.} FMA is marginally more
+    accurate but makes ARM and x86 disagree with each other and with the
+    scalar reference. For an engine whose premise is identical bit-perfect
+    playback everywhere, reproducibility wins. The NEON biquad used
+    \texttt{vfmaq\_f64} and did diverge; it no longer does.
+  \item
+    \textbf{Never \texttt{-ffast-math}.} It licenses reassociation and flush-to-zero and
+    would void the whole contract. \texttt{-fno-math-errno} is fine and is what the
+    consuming app sets --- it changes no result, only errno bookkeeping.
+  \end{itemize}
+
+  Speed is bought from overhead (libm calls, redundant branches, byte-at-a-time
+  stores), never from the signal. \texttt{tests/dsp\_null\_test.cpp} is the arbiter.
+\end{enumerate}
+
+\subsection{Phasing}\label{phasing}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Phase 1 ✅} --- restructure (\texttt{core}/\texttt{backends}/\texttt{tools}/\texttt{platform}/\texttt{scripts}),
+  unified desktop build, \texttt{AudioSource}/\texttt{AudioSink} interfaces, and full-duplex
+  ALSA/JACK (added the output sinks). Verified on real hardware + jackd2.
+\item
+  \textbf{Phase 2 ✅} --- Android ported off Java. \texttt{ae::Engine} (\texttt{core/}) behind the C
+  ABI (\texttt{api/}); native decode (\texttt{AMediaCodec}), output/capture (AAudio), USB DAC
+  sink with volume policy, gapless + seek, and native DSD (DFF/DSF parsers + DoP
+  packer). minSdk 26 (AAudio-only). The engine now ships \textbf{zero \texttt{.java}}; the
+  five legacy \texttt{*\_jni.cpp} bridges and all \texttt{src/main/java/**} are deleted. Host
+  apps talk only to \texttt{audio\_engine.h} (ABI v3). Compile-verified across all four
+  Android ABIs + desktop; on-device audio testing pending real hardware.
+\item
+  \textbf{Phase 2.5 ✅} --- Native FLAC via vendored libFLAC (BSD-3-Clause, submodule
+  \texttt{third\_party/flac}). \texttt{FlacDecoder} replaces \texttt{AMediaCodec} for FLAC so playback
+  is identical bit-perfect on every OEM (magic-sniffed in \texttt{api/}; no ABI change);
+  24-bit stays native to the USB DAC, 16-bit AAudio speaker path dithers 24→16.
+  \texttt{FlacEncoder} + \texttt{ae::Recorder} add mic→PCM→\texttt{.flac} capture (\texttt{ae\_recorder\_*},
+  ABI v4). Android now ships \textbf{64-bit ABIs only} (\texttt{arm64-v8a}, \texttt{x86\_64}) --- Google
+  Play\textquotesingle s floor since 2019, and it sidesteps libFLAC\textquotesingle s 32-bit fseeko quirk.
+  libFLAC is kept pristine (configured only via CMake cache vars, never patched).
+\item
+  \textbf{Phase 2.6 ✅} --- Native MP3 via vendored \textbf{libmpg123} (LGPL-2.1, decode) +
+  \textbf{LAME/libmp3lame} (LGPL, encode). Same motive as FLAC: MP3 escapes the
+  per-OEM \texttt{AMediaCodec} lottery and decodes identically everywhere. \texttt{Mp3Decoder}
+  forces signed-16 out (MP3 is lossy 16-bit, so no USB-24/dither path);
+  magic-sniffed in \texttt{make\_decoder} (ID3 or a Layer-III frame header, conservative
+  to never steal ADTS-AAC, with a MediaCodec fallback). \texttt{Mp3Encoder} (LAME VBR
+  \textasciitilde V2) adds MP3 to the recorder via \texttt{ae\_recorder\_create(ae\_rec\_codec)} --- ABI v5.
+  Neither mpg123 nor LAME has an official Git repo, and their source is \textbf{not
+  committed} --- \texttt{initialize\_files.py} (pure-stdlib, cross-platform) downloads the
+  pinned official release tarballs (mpg123 1.32.10, LAME 3.100), sha256-verifies
+  them, and extracts only the needed subset into \texttt{third\_party/\{mpg123,lame\}/}
+  (gitignored). \textbf{Run \texttt{python3\ initialize\_files.py} once after cloning} --- the
+  cmake helpers hard-error with that instruction if the source is absent. Their
+  autotools-generated \texttt{config.h} \textbf{is} committed, outside the downloaded tree in
+  \texttt{third\_party/\{mpg123,lame\}-config/android/}, and the build uses
+  \texttt{cmake/ae\_mpg123.cmake} / \texttt{ae\_lame.cmake} (the \texttt{ae\_libusb.cmake} pattern). The
+  version pins + update steps live in \texttt{initialize\_files.py}. Only libmpg123/
+  libmp3lame are compiled --- never the GPL CLI tools.
+\item
+  \textbf{Phase 3 (parked)} --- Windows WASAPI backend behind the same interfaces.
+\end{itemize}
+
+\subsection{Conventions}\label{conventions}
+
+\begin{itemize}
+\tightlist
+\item
+  C++17, CMake ≥ 3.22. Dependencies vendored or submodules; no package managers.
+\item
+  Design docs live in \texttt{docs/superpowers/specs/}; plans in \texttt{\textasciitilde{}/.claude/plans/}.
+\item
+  Commit only when asked; never commit \texttt{build/}, \texttt{.gradle/}, \texttt{.cxx/}, or
+  \texttt{local.properties} (see \texttt{platform/android/.gitignore}).
+\end{itemize}
+
+\end{document}

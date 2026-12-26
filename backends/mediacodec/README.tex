@@ -1,0 +1,77 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{MediaCodec backend (Android) --- Phase 2, not yet implemented}\label{mediacodec-backend-android--phase-2-not-yet-implemented}
+
+Native Android decoding at the lowest stable NDK layer:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{MediaCodecDecoder} --- pulls encoded data via \texttt{AMediaExtractor}, decodes with
+  \texttt{AMediaCodec} to interleaved PCM, exposed as a \texttt{Decoder} (a decoded-PCM
+  \texttt{ae::AudioSource}).
+\end{itemize}
+
+Replaces the \texttt{MediaExtractor} / \texttt{MediaCodec} Java path currently living inside
+\texttt{AudioEngine.java}. Takes a file descriptor (the host app resolves any
+\texttt{content://} Uri → fd), so no \texttt{ContentResolver} and no \texttt{.java} in the engine.
+
+Only files in this folder include \texttt{\textless{}media/NdkMediaCodec.h\textgreater{}} /
+\texttt{\textless{}media/NdkMediaExtractor.h\textgreater{}}.
+
+\end{document}

@@ -1,0 +1,1118 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{quote}
+\textbf{REFACTOR 2026-12-26 (read first).} \texttt{src\_AudioEngine} now holds only the essential code (see its \texttt{ESSENCE.tex}).
+Moved: \texttt{core/include} -\textgreater{} \texttt{include}, \texttt{core/src} -\textgreater{} \texttt{src} (no \texttt{core/} wrapper); \texttt{scripts/\{linux,windows\}} and
+\texttt{initialize\_files.py} -\textgreater{} \texttt{test\_AudioEngine/scripts/} (they build/test from there); the submodule \texttt{platform/android}
+(repo \texttt{src\_android\_AudioEngine}, kept on GitHub) -\textgreater{} recipe \texttt{doc\_AudioEngine/ANDROID\_RECIPE.tex} + runnable copy
+\texttt{test\_AudioEngine/android\_example/}. Build now: \texttt{test\_AudioEngine/scripts/linux/build.sh}. Paths below older than this note may still say \texttt{core/} or \texttt{platform/android}.
+\end{quote}
+
+\begin{quote}
+\textbf{Split layout (2026-12-25).} This README described the former single repository \texttt{audio\_engine}. It is now
+three siblings: \texttt{src\_AudioEngine} (engine source + build), \texttt{doc\_AudioEngine} (this repo), \texttt{test\_AudioEngine}
+(tests, benchmark, smoke tools). Paths below are the OLD ones; see CLAUDE.md for the old-to-new table.
+\end{quote}
+
+\section{Audio Engine}\label{audio-engine}
+
+A high-fidelity audio engine. On Android: a playback library with USB DAC support, gapless playback, parametric EQ, and DSD format decoding (Java + C++17 with JNI, Android 7.0+). On desktop Windows/Linux: the same C++17 core consumed directly (no JNI), plus Linux capture backends --- direct USB (libusb), ALSA, and JACK2.
+
+No external dependencies. No UI. Pure engine.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Table of Contents}\label{table-of-contents}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \hyperref[what-it-does]{What It Does}
+\item
+  \hyperref[architecture]{Architecture}
+\item
+  \hyperref[integration]{Integration}
+\item
+  \hyperref[quick-start]{Quick Start}
+\item
+  \hyperref[api-reference]{API Reference}
+\item
+  \hyperref[features-deep-dive]{Features Deep Dive}
+\item
+  \hyperref[threading-model]{Threading Model}
+\item
+  \hyperref[build-details]{Build Details}
+\item
+  \hyperref[project-structure]{Project Structure}
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{What It Does}\label{what-it-does}
+
+This library decodes and plays audio on Android with features that go beyond what \texttt{MediaPlayer} or \texttt{ExoPlayer} offer:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Gapless playback} -\/- pre-decodes the next track and trims encoder delay/padding for seamless transitions between songs.
+\item
+  \textbf{USB DAC output} -\/- bypasses Android\textquotesingle s audio mixer entirely and streams bit-perfect audio to USB Digital-to-Analog Converters via USB Audio Class 1.0 and 2.0 protocols.
+\item
+  \textbf{Parametric EQ} -\/- up to 10 cascaded biquad filters (peaking, low shelf, high shelf) with NEON SIMD acceleration on ARM64. Hundreds of built-in profiles included.
+\item
+  \textbf{DSD support} -\/- parses and plays Sony DSF and Philips DSDIFF files natively over USB.
+\item
+  \textbf{Format conversion} -\/- float32-to-int16 with TPDF dither, int16-to-int24 upscaling, and other conversions handled automatically based on output capabilities.
+\end{itemize}
+
+\subsubsection{Supported Input Formats}\label{supported-input-formats}
+
+Anything Android\textquotesingle s \texttt{MediaCodec} can decode: FLAC, MP3, AAC, WAV, OGG Vorbis, Opus, ALAC, plus DSD files (.dsf, .dff) via built-in parsers.
+
+\subsubsection{Supported Output Paths}\label{supported-output-paths}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Output & Class & Description \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Speaker / Bluetooth & \texttt{AudioTrackOutput} & Routes through Android\textquotesingle s \texttt{AudioTrack} API. Float decoded audio is downconverted to 16-bit with TPDF dither. \\
+USB DAC & \texttt{UsbAudioOutput} & Direct isochronous USB streaming via libusb. Supports 16/24/32-bit PCM and DSD. Bit-perfect when format matches. \\
+Custom & Implement \texttt{AudioOutput} & You can implement the 8-method interface and route audio anywhere. \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Architecture}\label{architecture}
+
+\begin{verbatim}
++------------------------------------------------------------+
+|                      Your Application                       |
++------------------------------------------------------------+
+        |                                     |
+        v                                     v
++------------------+              +------------------------+
+|  MatrixPlayer    |              |    AudioEngine         |
+|  (simple facade) |              |    (full control)      |
++------------------+              +------------------------+
+        |                                     |
+        +------------------+------------------+
+                           |
+                    Java / JNI boundary
+                           |
+        +------------------+------------------+
+        |                  |                  |
++---------------+ +----------------+ +----------------+
+| pcm_buffer.h  | | eq_processor.h | | usb_audio.h    |
+| Ring buffer    | | Biquad EQ      | | USB driver     |
+| (mutex + CV)   | | (NEON SIMD)    | | (libusb)       |
++---------------+ +----------------+ +----------------+
+        |                  |                  |
++---------------+ +----------------+ +----------------+
+| gapless_      | | audio_         | | libusb/        |
+| decoder.h     | | convert.h      | | (vendored)     |
+| Delay/padding | | Float->Int16   | |                |
+| trimming      | | TPDF dither    | |                |
++---------------+ +----------------+ +----------------+
+\end{verbatim}
+
+\subsubsection{Data Flow}\label{data-flow}
+
+\begin{verbatim}
+Audio source (file URI or MediaDataSource stream)
+     |
+     v
+MediaExtractor (demux container)
+     |
+     +---> MediaCodec (decode FLAC/MP3/AAC/etc. to PCM)
+     |          or
+     +---> DsfParser / DffParser (extract DSD blocks)
+     |
+     v
+NativeGaplessDecoder (trim encoder delay at start, padding at end)
+     |
+     v
+NativePcmBuffer (1MB ring buffer, decode thread -> output thread)
+     |
+     v
+EqProcessor (optional, biquad filters applied in-place)
+     |
+     v
+AudioOutput implementation
+     |
+     +---> AudioTrackOutput (speaker): float32 -> int16 with dither
+     +---> UsbAudioOutput (USB DAC): bit-perfect or format-converted
+     +---> Your custom output
+\end{verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Integration}\label{integration}
+
+\subsubsection{As a Gradle Module}\label{as-a-gradle-module}
+
+In your project\textquotesingle s \texttt{settings.gradle} (the Gradle module lives under
+\texttt{platform/android/}):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{include }\StringTok{\textquotesingle{}:audio{-}engine\textquotesingle{}}
+\FunctionTok{project}\OperatorTok{(}\StringTok{\textquotesingle{}:audio{-}engine\textquotesingle{}}\OperatorTok{).}\NormalTok{projectDir }\OperatorTok{=} \FunctionTok{file}\OperatorTok{(}\StringTok{\textquotesingle{}/path/to/audio{-}engine/platform/android\textquotesingle{}}\OperatorTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+In your app\textquotesingle s \texttt{build.gradle}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{dependencies }\OperatorTok{\{}
+\NormalTok{    implementation }\FunctionTok{project}\OperatorTok{(}\StringTok{\textquotesingle{}:audio{-}engine\textquotesingle{}}\OperatorTok{)}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Requirements}\label{requirements}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Requirement & Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Min SDK & 24 (Android 7.0) \\
+Compile SDK & 36 \\
+Java & 11 \\
+C++ & 17 \\
+CMake & 3.22.1 \\
+External dependencies & None \\
+\end{longtable}
+}
+
+\subsubsection{Permissions}\label{permissions}
+
+The library declares no permissions. Your app needs:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{USB DAC}: \texttt{android.permission.USB\_PERMISSION} (requested at runtime via \texttt{UsbManager})
+\item
+  \textbf{Streaming}: \texttt{android.permission.INTERNET} (if playing from network sources)
+\item
+  \textbf{Local files}: Storage permissions as needed by your app\textquotesingle s target SDK
+\end{itemize}
+
+\subsubsection{ProGuard / R8}\label{proguard--r8}
+
+The library ships with a consumer ProGuard rule that keeps all classes:
+
+\begin{verbatim}
+-keep class com.nerio.audioengine.** { *; }
+\end{verbatim}
+
+This is required because the native C++ code calls Java methods via JNI reflection.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Quick Start}\label{quick-start}
+
+\subsubsection{Simple Playback with MatrixPlayer}\label{simple-playback-with-matrixplayer}
+
+\texttt{MatrixPlayer} is a facade that handles EQ lifecycle and provides a simple API. This is the recommended entry point for most use cases.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{import} \ImportTok{com}\OperatorTok{.}\ImportTok{nerio}\OperatorTok{.}\ImportTok{audioengine}\OperatorTok{.}\ImportTok{MatrixPlayer}\OperatorTok{;}
+\KeywordTok{import} \ImportTok{com}\OperatorTok{.}\ImportTok{nerio}\OperatorTok{.}\ImportTok{audioengine}\OperatorTok{.}\ImportTok{AudioTrackOutput}\OperatorTok{;}
+
+\CommentTok{// Create player (defaults to speaker output)}
+\NormalTok{MatrixPlayer player }\OperatorTok{=} \KeywordTok{new} \FunctionTok{MatrixPlayer}\OperatorTok{();}
+
+\CommentTok{// Set listeners}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{setOnPreparedListener}\OperatorTok{(}\NormalTok{p }\OperatorTok{{-}\textgreater{}} \OperatorTok{\{}
+\NormalTok{    Log}\OperatorTok{.}\FunctionTok{d}\OperatorTok{(}\StringTok{"Player"}\OperatorTok{,} \StringTok{"Ready: "} \OperatorTok{+}\NormalTok{ p}\OperatorTok{.}\FunctionTok{getSampleRate}\OperatorTok{()} \OperatorTok{+} \StringTok{"Hz, "}
+            \OperatorTok{+}\NormalTok{ p}\OperatorTok{.}\FunctionTok{getSourceBitDepth}\OperatorTok{()} \OperatorTok{+} \StringTok{"{-}bit"}\OperatorTok{);}
+\OperatorTok{\});}
+
+\NormalTok{player}\OperatorTok{.}\FunctionTok{setOnCompletionListener}\OperatorTok{(}\NormalTok{p }\OperatorTok{{-}\textgreater{}} \OperatorTok{\{}
+\NormalTok{    Log}\OperatorTok{.}\FunctionTok{d}\OperatorTok{(}\StringTok{"Player"}\OperatorTok{,} \StringTok{"Track finished"}\OperatorTok{);}
+\OperatorTok{\});}
+
+\NormalTok{player}\OperatorTok{.}\FunctionTok{setOnErrorListener}\OperatorTok{((}\NormalTok{p}\OperatorTok{,}\NormalTok{ message}\OperatorTok{)} \OperatorTok{{-}\textgreater{}} \OperatorTok{\{}
+\NormalTok{    Log}\OperatorTok{.}\FunctionTok{e}\OperatorTok{(}\StringTok{"Player"}\OperatorTok{,} \StringTok{"Error: "} \OperatorTok{+}\NormalTok{ message}\OperatorTok{);}
+\OperatorTok{\});}
+
+\CommentTok{// Play a file}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{play}\OperatorTok{(}\NormalTok{context}\OperatorTok{,}\NormalTok{ Uri}\OperatorTok{.}\FunctionTok{fromFile}\OperatorTok{(}\KeywordTok{new} \BuiltInTok{File}\OperatorTok{(}\StringTok{"/sdcard/Music/song.flac"}\OperatorTok{)));}
+
+\CommentTok{// Control playback}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{pause}\OperatorTok{();}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{resume}\OperatorTok{();}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{togglePlayPause}\OperatorTok{();}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{seekTo}\OperatorTok{(}\DecValTok{30000}\OperatorTok{);} \CommentTok{// seek to 30 seconds}
+
+\CommentTok{// Query state}
+\DataTypeTok{int}\NormalTok{ position }\OperatorTok{=}\NormalTok{ player}\OperatorTok{.}\FunctionTok{getCurrentPosition}\OperatorTok{();} \CommentTok{// milliseconds}
+\DataTypeTok{int}\NormalTok{ duration }\OperatorTok{=}\NormalTok{ player}\OperatorTok{.}\FunctionTok{getDuration}\OperatorTok{();}         \CommentTok{// milliseconds}
+\DataTypeTok{boolean}\NormalTok{ playing }\OperatorTok{=}\NormalTok{ player}\OperatorTok{.}\FunctionTok{isPlaying}\OperatorTok{();}
+
+\CommentTok{// Clean up}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{stop}\OperatorTok{();}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{release}\OperatorTok{();}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Gapless Playback (Queue Next Track)}\label{gapless-playback-queue-next-track}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{// While current track is playing, queue the next one}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{queueNext}\OperatorTok{(}\NormalTok{context}\OperatorTok{,}\NormalTok{ Uri}\OperatorTok{.}\FunctionTok{fromFile}\OperatorTok{(}\KeywordTok{new} \BuiltInTok{File}\OperatorTok{(}\StringTok{"/sdcard/Music/track02.flac"}\OperatorTok{)));}
+
+\CommentTok{// Listen for the seamless transition}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{setOnTrackTransitionListener}\OperatorTok{(}\NormalTok{p }\OperatorTok{{-}\textgreater{}} \OperatorTok{\{}
+\NormalTok{    Log}\OperatorTok{.}\FunctionTok{d}\OperatorTok{(}\StringTok{"Player"}\OperatorTok{,} \StringTok{"Transitioned to next track"}\OperatorTok{);}
+    \CommentTok{// Queue another track for continuous gapless playback}
+\NormalTok{    player}\OperatorTok{.}\FunctionTok{queueNext}\OperatorTok{(}\NormalTok{context}\OperatorTok{,}\NormalTok{ nextTrackUri}\OperatorTok{);}
+\OperatorTok{\});}
+
+\CommentTok{// Cancel queued track if needed}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{cancelNext}\OperatorTok{();}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{USB DAC Output}\label{usb-dac-output}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{import} \ImportTok{com}\OperatorTok{.}\ImportTok{nerio}\OperatorTok{.}\ImportTok{audioengine}\OperatorTok{.}\ImportTok{UsbAudioOutput}\OperatorTok{;}
+
+\CommentTok{// Get USB device file descriptor from Android\textquotesingle{}s UsbManager}
+\NormalTok{UsbDeviceConnection connection }\OperatorTok{=}\NormalTok{ usbManager}\OperatorTok{.}\FunctionTok{openDevice}\OperatorTok{(}\NormalTok{device}\OperatorTok{);}
+\DataTypeTok{int}\NormalTok{ fd }\OperatorTok{=}\NormalTok{ connection}\OperatorTok{.}\FunctionTok{getFileDescriptor}\OperatorTok{();}
+
+\CommentTok{// Create USB output and switch to it}
+\NormalTok{UsbAudioOutput usbOutput }\OperatorTok{=} \KeywordTok{new} \FunctionTok{UsbAudioOutput}\OperatorTok{(}\NormalTok{fd}\OperatorTok{);}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{switchOutput}\OperatorTok{(}\NormalTok{usbOutput}\OperatorTok{);}
+
+\CommentTok{// Query DAC capabilities}
+\DataTypeTok{int}\OperatorTok{[]}\NormalTok{ rates }\OperatorTok{=}\NormalTok{ usbOutput}\OperatorTok{.}\FunctionTok{getSupportedRates}\OperatorTok{();}  \CommentTok{// e.g., [44100, 48000, 96000, 192000]}
+\DataTypeTok{int}\NormalTok{ uacVersion }\OperatorTok{=}\NormalTok{ usbOutput}\OperatorTok{.}\FunctionTok{getUacVersion}\OperatorTok{();}   \CommentTok{// 0x0100 or 0x0200}
+\BuiltInTok{String}\NormalTok{ info }\OperatorTok{=}\NormalTok{ usbOutput}\OperatorTok{.}\FunctionTok{getDeviceInfo}\OperatorTok{();}       \CommentTok{// device description string}
+
+\CommentTok{// Switch back to speaker}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{switchOutput}\OperatorTok{(}\KeywordTok{new} \FunctionTok{AudioTrackOutput}\OperatorTok{());}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Parametric EQ}\label{parametric-eq}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{import} \ImportTok{com}\OperatorTok{.}\ImportTok{nerio}\OperatorTok{.}\ImportTok{audioengine}\OperatorTok{.}\ImportTok{EqProfile}\OperatorTok{;}
+
+\CommentTok{// Load built{-}in profiles (hundreds available, cached after first load)}
+\BuiltInTok{List}\OperatorTok{\textless{}}\NormalTok{EqProfile}\OperatorTok{\textgreater{}}\NormalTok{ profiles }\OperatorTok{=}\NormalTok{ MatrixPlayer}\OperatorTok{.}\FunctionTok{loadEqProfiles}\OperatorTok{(}\NormalTok{context}\OperatorTok{);}
+
+\CommentTok{// Apply a profile}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{setEqProfile}\OperatorTok{(}\NormalTok{profiles}\OperatorTok{.}\FunctionTok{get}\OperatorTok{(}\DecValTok{0}\OperatorTok{));}
+
+\CommentTok{// Disable EQ}
+\NormalTok{player}\OperatorTok{.}\FunctionTok{setEqProfile}\OperatorTok{(}\KeywordTok{null}\OperatorTok{);}
+
+\CommentTok{// Find a specific profile by name}
+\NormalTok{EqProfile profile }\OperatorTok{=}\NormalTok{ EqProfile}\OperatorTok{.}\FunctionTok{find}\OperatorTok{(}\NormalTok{context}\OperatorTok{,} \StringTok{"HD 600"}\OperatorTok{,} \StringTok{"oratory1990"}\OperatorTok{,} \StringTok{"over{-}ear"}\OperatorTok{);}
+\ControlFlowTok{if} \OperatorTok{(}\NormalTok{profile }\OperatorTok{!=} \KeywordTok{null}\OperatorTok{)} \OperatorTok{\{}
+\NormalTok{    player}\OperatorTok{.}\FunctionTok{setEqProfile}\OperatorTok{(}\NormalTok{profile}\OperatorTok{);}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Lower-Level AudioEngine Usage}\label{lower-level-audioengine-usage}
+
+For more control, use \texttt{AudioEngine} directly:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{import} \ImportTok{com}\OperatorTok{.}\ImportTok{nerio}\OperatorTok{.}\ImportTok{audioengine}\OperatorTok{.}\ImportTok{AudioEngine}\OperatorTok{;}
+\KeywordTok{import} \ImportTok{com}\OperatorTok{.}\ImportTok{nerio}\OperatorTok{.}\ImportTok{audioengine}\OperatorTok{.}\ImportTok{AudioTrackOutput}\OperatorTok{;}
+\KeywordTok{import} \ImportTok{com}\OperatorTok{.}\ImportTok{nerio}\OperatorTok{.}\ImportTok{audioengine}\OperatorTok{.}\ImportTok{EqProcessor}\OperatorTok{;}
+
+\NormalTok{AudioEngine engine }\OperatorTok{=} \KeywordTok{new} \FunctionTok{AudioEngine}\OperatorTok{();}
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{switchOutput}\OperatorTok{(}\KeywordTok{new} \FunctionTok{AudioTrackOutput}\OperatorTok{());}
+
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{setOnPreparedListener}\OperatorTok{(}\NormalTok{e }\OperatorTok{{-}\textgreater{}} \OperatorTok{\{}
+\NormalTok{    Log}\OperatorTok{.}\FunctionTok{d}\OperatorTok{(}\StringTok{"Engine"}\OperatorTok{,} \StringTok{"Format: "} \OperatorTok{+}\NormalTok{ e}\OperatorTok{.}\FunctionTok{getMime}\OperatorTok{()} \OperatorTok{+} \StringTok{" "} \OperatorTok{+}\NormalTok{ e}\OperatorTok{.}\FunctionTok{getSampleRate}\OperatorTok{()} \OperatorTok{+} \StringTok{"Hz "}
+            \OperatorTok{+}\NormalTok{ e}\OperatorTok{.}\FunctionTok{getSourceBitDepth}\OperatorTok{()} \OperatorTok{+} \StringTok{"{-}bit "} \OperatorTok{+}\NormalTok{ e}\OperatorTok{.}\FunctionTok{getChannelCount}\OperatorTok{()} \OperatorTok{+} \StringTok{"ch"}\OperatorTok{);}
+\NormalTok{    Log}\OperatorTok{.}\FunctionTok{d}\OperatorTok{(}\StringTok{"Engine"}\OperatorTok{,} \StringTok{"Codec: "} \OperatorTok{+}\NormalTok{ e}\OperatorTok{.}\FunctionTok{getCodecName}\OperatorTok{());}
+\OperatorTok{\});}
+
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{setOnCompletionListener}\OperatorTok{(}\NormalTok{e }\OperatorTok{{-}\textgreater{}} \OperatorTok{\{} \CommentTok{/* track done */} \OperatorTok{\});}
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{setOnErrorListener}\OperatorTok{((}\NormalTok{e}\OperatorTok{,}\NormalTok{ msg}\OperatorTok{)} \OperatorTok{{-}\textgreater{}} \OperatorTok{\{} \CommentTok{/* handle error */} \OperatorTok{\});}
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{setOnTransitionListener}\OperatorTok{(}\NormalTok{e }\OperatorTok{{-}\textgreater{}} \OperatorTok{\{} \CommentTok{/* gapless transition happened */} \OperatorTok{\});}
+
+\CommentTok{// Direct EQ control}
+\NormalTok{EqProcessor eq }\OperatorTok{=} \KeywordTok{new} \FunctionTok{EqProcessor}\OperatorTok{();}
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{setEqProcessor}\OperatorTok{(}\NormalTok{eq}\OperatorTok{);}
+\CommentTok{// You must call computeCoefficients yourself when sample rate is known}
+\NormalTok{eq}\OperatorTok{.}\FunctionTok{computeCoefficients}\OperatorTok{(}\NormalTok{profile}\OperatorTok{,}\NormalTok{ engine}\OperatorTok{.}\FunctionTok{getSampleRate}\OperatorTok{(),}
+\NormalTok{        engine}\OperatorTok{.}\FunctionTok{getChannelCount}\OperatorTok{(),}\NormalTok{ engine}\OperatorTok{.}\FunctionTok{getEncoding}\OperatorTok{());}
+\NormalTok{eq}\OperatorTok{.}\FunctionTok{setEnabled}\OperatorTok{(}\KeywordTok{true}\OperatorTok{);}
+
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{play}\OperatorTok{(}\NormalTok{context}\OperatorTok{,}\NormalTok{ uri}\OperatorTok{);}
+
+\CommentTok{// Hot{-}swap output while playing}
+\NormalTok{engine}\OperatorTok{.}\FunctionTok{switchOutput}\OperatorTok{(}\KeywordTok{new} \FunctionTok{UsbAudioOutput}\OperatorTok{(}\NormalTok{fd}\OperatorTok{));}
+
+\CommentTok{// Access underlying output}
+\NormalTok{AudioOutput currentOutput }\OperatorTok{=}\NormalTok{ engine}\OperatorTok{.}\FunctionTok{getOutput}\OperatorTok{();}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Signal Path Info}\label{signal-path-info}
+
+Get complete metadata about the current audio signal chain:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{SignalPathInfo info }\OperatorTok{=}\NormalTok{ player}\OperatorTok{.}\FunctionTok{getSignalPathInfo}\OperatorTok{();}
+
+\CommentTok{// Source info}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{sourceRate}\OperatorTok{;}       \CommentTok{// 96000}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{sourceBitDepth}\OperatorTok{;}   \CommentTok{// 24}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{sourceMime}\OperatorTok{;}       \CommentTok{// "audio/flac"}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{isDsd}\OperatorTok{;}            \CommentTok{// false}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{dsdRate}\OperatorTok{;}          \CommentTok{// 0 (or 2822400 for DSD64)}
+
+\CommentTok{// Decode info}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{codecName}\OperatorTok{;}        \CommentTok{// "c2.android.flac.decoder"}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{decodedEncoding}\OperatorTok{;}  \CommentTok{// AudioFormat.ENCODING\_PCM\_FLOAT}
+
+\CommentTok{// EQ info}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{eqActive}\OperatorTok{;}         \CommentTok{// true}
+\NormalTok{info}\OperatorTok{.}\FunctionTok{eqProfileName}\OperatorTok{;}    \CommentTok{// "HD 600"}
+
+\CommentTok{// Quality indicators (colors for UI)}
+\DataTypeTok{int}\NormalTok{ srcColor }\OperatorTok{=}\NormalTok{ info}\OperatorTok{.}\FunctionTok{getSourceQualityColor}\OperatorTok{();}   \CommentTok{// green for lossless, amber for lossy}
+\DataTypeTok{int}\NormalTok{ decColor }\OperatorTok{=}\NormalTok{ info}\OperatorTok{.}\FunctionTok{getDecodeQualityColor}\OperatorTok{();}   \CommentTok{// green for native, amber for converted}
+\DataTypeTok{int}\NormalTok{ outColor }\OperatorTok{=}\NormalTok{ info}\OperatorTok{.}\FunctionTok{getOutputQualityColor}\OperatorTok{();}   \CommentTok{// green for USB bit{-}perfect}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{API Reference}\label{api-reference}
+
+\subsubsection{MatrixPlayer}\label{matrixplayer}
+
+The recommended entry point. Wraps \texttt{AudioEngine} and manages EQ lifecycle automatically.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{public} \KeywordTok{class}\NormalTok{ MatrixPlayer }\OperatorTok{\{}
+    \CommentTok{// Construction}
+    \FunctionTok{MatrixPlayer}\OperatorTok{()}                    \CommentTok{// Creates engine with AudioTrackOutput (speaker)}
+
+    \CommentTok{// Playback}
+    \DataTypeTok{void} \FunctionTok{play}\OperatorTok{(}\BuiltInTok{Context}\OperatorTok{,}\NormalTok{ Uri}\OperatorTok{)}           \CommentTok{// Play from file/content URI}
+    \DataTypeTok{void} \FunctionTok{playStream}\OperatorTok{(}\NormalTok{MediaDataSource}\OperatorTok{,} \DataTypeTok{long}\NormalTok{ durationHintUs}\OperatorTok{)}  \CommentTok{// Play from stream}
+    \DataTypeTok{void} \FunctionTok{pause}\OperatorTok{()}
+    \DataTypeTok{void} \FunctionTok{resume}\OperatorTok{()}
+    \DataTypeTok{void} \FunctionTok{togglePlayPause}\OperatorTok{()}
+    \DataTypeTok{void} \FunctionTok{seekTo}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ positionMs}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{stop}\OperatorTok{()}
+    \DataTypeTok{void} \FunctionTok{release}\OperatorTok{()}                    \CommentTok{// Frees all resources (engine + EQ)}
+
+    \CommentTok{// Gapless}
+    \DataTypeTok{void} \FunctionTok{queueNext}\OperatorTok{(}\BuiltInTok{Context}\OperatorTok{,}\NormalTok{ Uri}\OperatorTok{)}      \CommentTok{// Queue next track for gapless transition}
+    \DataTypeTok{void} \FunctionTok{queueNextStream}\OperatorTok{(}\NormalTok{MediaDataSource}\OperatorTok{,} \DataTypeTok{long}\NormalTok{ durationHintUs}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{cancelNext}\OperatorTok{()}
+
+    \CommentTok{// Output}
+    \DataTypeTok{boolean} \FunctionTok{switchOutput}\OperatorTok{(}\NormalTok{AudioOutput}\OperatorTok{)}
+
+    \CommentTok{// EQ}
+    \DataTypeTok{void} \FunctionTok{setEqProfile}\OperatorTok{(}\NormalTok{EqProfile}\OperatorTok{)}      \CommentTok{// null disables EQ}
+    \DataTypeTok{static} \BuiltInTok{List}\OperatorTok{\textless{}}\NormalTok{EqProfile}\OperatorTok{\textgreater{}} \FunctionTok{loadEqProfiles}\OperatorTok{(}\BuiltInTok{Context}\OperatorTok{)}
+
+    \CommentTok{// State}
+    \DataTypeTok{boolean} \FunctionTok{isPlaying}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getCurrentPosition}\OperatorTok{()}          \CommentTok{// milliseconds}
+    \DataTypeTok{int} \FunctionTok{getDuration}\OperatorTok{()}                 \CommentTok{// milliseconds}
+    \DataTypeTok{int} \FunctionTok{getSampleRate}\OperatorTok{()}               \CommentTok{// Hz}
+    \DataTypeTok{int} \FunctionTok{getChannelCount}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getEncoding}\OperatorTok{()}                 \CommentTok{// AudioFormat.ENCODING\_PCM\_*}
+    \DataTypeTok{int} \FunctionTok{getSourceBitDepth}\OperatorTok{()}           \CommentTok{// 16, 24, 32, or 1 for DSD}
+    \DataTypeTok{boolean} \FunctionTok{isDsd}\OperatorTok{()}
+    \BuiltInTok{String} \FunctionTok{getMime}\OperatorTok{()}                  \CommentTok{// "audio/flac", "audio/mpeg", etc.}
+    \BuiltInTok{String} \FunctionTok{getCodecName}\OperatorTok{()}             \CommentTok{// "c2.android.flac.decoder", etc.}
+\NormalTok{    SignalPathInfo }\FunctionTok{getSignalPathInfo}\OperatorTok{()}
+
+    \CommentTok{// Advanced}
+\NormalTok{    AudioEngine }\FunctionTok{getEngine}\OperatorTok{()}           \CommentTok{// Direct engine access}
+
+    \CommentTok{// Listeners}
+    \DataTypeTok{void} \FunctionTok{setOnPreparedListener}\OperatorTok{(}\NormalTok{OnPreparedListener}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{setOnCompletionListener}\OperatorTok{(}\NormalTok{OnCompletionListener}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{setOnErrorListener}\OperatorTok{(}\NormalTok{OnErrorListener}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{setOnTrackTransitionListener}\OperatorTok{(}\NormalTok{OnTrackTransitionListener}\OperatorTok{)}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{AudioEngine}\label{audioengine}
+
+The core engine. Use this when you need full control over the playback pipeline.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{public} \KeywordTok{class}\NormalTok{ AudioEngine }\OperatorTok{\{}
+    \CommentTok{// Playback (same as MatrixPlayer)}
+    \DataTypeTok{void} \FunctionTok{play}\OperatorTok{(}\BuiltInTok{Context}\OperatorTok{,}\NormalTok{ Uri}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{playStream}\OperatorTok{(}\NormalTok{MediaDataSource}\OperatorTok{,} \DataTypeTok{long}\NormalTok{ durationHintUs}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{pause}\OperatorTok{()}
+    \DataTypeTok{void} \FunctionTok{resume}\OperatorTok{()}
+    \DataTypeTok{void} \FunctionTok{seekTo}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ positionMs}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{stop}\OperatorTok{()}
+    \DataTypeTok{void} \FunctionTok{release}\OperatorTok{()}
+
+    \CommentTok{// Gapless}
+    \DataTypeTok{void} \FunctionTok{queueNext}\OperatorTok{(}\BuiltInTok{Context}\OperatorTok{,}\NormalTok{ Uri}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{queueNextStream}\OperatorTok{(}\NormalTok{MediaDataSource}\OperatorTok{,} \DataTypeTok{long}\NormalTok{ durationHintUs}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{cancelNext}\OperatorTok{()}
+
+    \CommentTok{// Output}
+    \DataTypeTok{boolean} \FunctionTok{switchOutput}\OperatorTok{(}\NormalTok{AudioOutput}\OperatorTok{)}
+\NormalTok{    AudioOutput }\FunctionTok{getOutput}\OperatorTok{()}
+
+    \CommentTok{// EQ (manual management)}
+    \DataTypeTok{void} \FunctionTok{setEqProcessor}\OperatorTok{(}\NormalTok{EqProcessor}\OperatorTok{)}
+\NormalTok{    EqProcessor }\FunctionTok{getEqProcessor}\OperatorTok{()}
+
+    \CommentTok{// State (same as MatrixPlayer)}
+    \DataTypeTok{boolean} \FunctionTok{isPlaying}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getCurrentPosition}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getDuration}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getSampleRate}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getChannelCount}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getEncoding}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getSourceBitDepth}\OperatorTok{()}
+    \DataTypeTok{boolean} \FunctionTok{isDsd}\OperatorTok{()}
+    \DataTypeTok{int} \FunctionTok{getDsdRate}\OperatorTok{()}                  \CommentTok{// 2822400, 5644800, or 11289600}
+    \BuiltInTok{String} \FunctionTok{getMime}\OperatorTok{()}
+    \BuiltInTok{String} \FunctionTok{getCodecName}\OperatorTok{()}
+
+    \CommentTok{// Listeners}
+    \DataTypeTok{void} \FunctionTok{setOnPreparedListener}\OperatorTok{(}\NormalTok{OnPreparedListener}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{setOnCompletionListener}\OperatorTok{(}\NormalTok{OnCompletionListener}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{setOnErrorListener}\OperatorTok{(}\NormalTok{OnErrorListener}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{setOnTransitionListener}\OperatorTok{(}\NormalTok{OnTransitionListener}\OperatorTok{)}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Key difference from MatrixPlayer}: when using \texttt{AudioEngine} directly, you manage the \texttt{EqProcessor} yourself. You must call \texttt{eq.computeCoefficients(...)} when the sample rate becomes known (in \texttt{onPrepared}) and again on track transitions (in \texttt{onTransition}). \texttt{MatrixPlayer} does this automatically.
+
+\subsubsection{AudioOutput (Interface)}\label{audiooutput-interface}
+
+Implement this to create a custom audio output.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{public} \KeywordTok{interface}\NormalTok{ AudioOutput }\OperatorTok{\{}
+    \DataTypeTok{boolean} \FunctionTok{configure}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ sampleRate}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ channelCount}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ encoding}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ sourceBitDepth}\OperatorTok{);}
+    \DataTypeTok{boolean} \FunctionTok{start}\OperatorTok{();}
+    \DataTypeTok{int} \FunctionTok{write}\OperatorTok{(}\DataTypeTok{byte}\OperatorTok{[]}\NormalTok{ data}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ offset}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ length}\OperatorTok{);}  \CommentTok{// returns bytes consumed}
+    \DataTypeTok{void} \FunctionTok{pause}\OperatorTok{();}
+    \DataTypeTok{void} \FunctionTok{resume}\OperatorTok{();}
+    \DataTypeTok{void} \FunctionTok{flush}\OperatorTok{();}
+    \DataTypeTok{void} \FunctionTok{stop}\OperatorTok{();}
+    \DataTypeTok{void} \FunctionTok{release}\OperatorTok{();}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+The engine calls these methods in order: \texttt{configure} -\textgreater{} \texttt{start} -\textgreater{} \texttt{write} (repeated) -\textgreater{} \texttt{stop} -\textgreater{} \texttt{release}. \texttt{pause}/\texttt{resume} and \texttt{flush} can be called between \texttt{start} and \texttt{stop}. The \texttt{write} method receives raw PCM bytes and must return the number of bytes consumed.
+
+\subsubsection{AudioTrackOutput}\label{audiotrackoutput}
+
+Speaker output via Android\textquotesingle s \texttt{AudioTrack} API.
+
+\begin{itemize}
+\tightlist
+\item
+  Automatically downgrades \texttt{PCM\_FLOAT} to \texttt{PCM\_16BIT} with TPDF dither (not all hardware handles float)
+\item
+  Creates \texttt{AudioTrack} with 4x minimum buffer size
+\item
+  Does not support DSD (returns \texttt{false} from \texttt{configure})
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{AudioTrackOutput output }\OperatorTok{=} \KeywordTok{new} \FunctionTok{AudioTrackOutput}\OperatorTok{();}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{UsbAudioOutput}\label{usbaudiooutput}
+
+USB DAC output via native libusb driver.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{public} \KeywordTok{class}\NormalTok{ UsbAudioOutput }\KeywordTok{implements}\NormalTok{ AudioOutput }\OperatorTok{\{}
+    \FunctionTok{UsbAudioOutput}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ fd}\OperatorTok{)}            \CommentTok{// USB device file descriptor}
+
+    \DataTypeTok{boolean} \FunctionTok{open}\OperatorTok{()}                    \CommentTok{// Open native driver (called lazily)}
+    \DataTypeTok{int} \FunctionTok{getConfiguredBitDepth}\OperatorTok{()}       \CommentTok{// DAC\textquotesingle{}s actual bit depth}
+    \DataTypeTok{boolean} \FunctionTok{isDsdMode}\OperatorTok{()}               \CommentTok{// True if streaming DSD}
+    \DataTypeTok{int} \FunctionTok{getUacVersion}\OperatorTok{()}               \CommentTok{// 0x0100 (UAC1) or 0x0200 (UAC2)}
+    \BuiltInTok{String} \FunctionTok{getDeviceInfo}\OperatorTok{()}            \CommentTok{// Device description}
+    \DataTypeTok{long} \FunctionTok{getNativeHandle}\OperatorTok{()}            \CommentTok{// For advanced native access}
+    \DataTypeTok{int}\OperatorTok{[]} \FunctionTok{getSupportedRates}\OperatorTok{()}         \CommentTok{// e.g., [44100, 48000, 96000, 192000]}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Write path logic:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Float32 input}: converted to DAC\textquotesingle s native bit depth in C++
+\item
+  \textbf{Int16 input, DAC \textgreater{} 16-bit}: upscaled in C++ to DAC bit depth
+\item
+  \textbf{Matching bit depth}: raw passthrough (bit-perfect)
+\item
+  \textbf{DSD}: streams 32-bit DSD containers directly
+\end{itemize}
+
+\subsubsection{EqProcessor}\label{eqprocessor}
+
+Native biquad equalizer with NEON SIMD acceleration.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{public} \KeywordTok{class}\NormalTok{ EqProcessor }\OperatorTok{\{}
+    \FunctionTok{EqProcessor}\OperatorTok{()}
+
+    \DataTypeTok{void} \FunctionTok{computeCoefficients}\OperatorTok{(}\NormalTok{EqProfile profile}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ sampleRate}\OperatorTok{,}
+                             \DataTypeTok{int}\NormalTok{ channelCount}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ encoding}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{process}\OperatorTok{(}\DataTypeTok{byte}\OperatorTok{[]}\NormalTok{ data}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ offset}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ length}\OperatorTok{)}  \CommentTok{// in{-}place}
+    \DataTypeTok{void} \FunctionTok{reset}\OperatorTok{()}                      \CommentTok{// Clear filter state (call after seek)}
+    \DataTypeTok{void} \FunctionTok{setEnabled}\OperatorTok{(}\DataTypeTok{boolean}\NormalTok{ enabled}\OperatorTok{)}
+    \DataTypeTok{void} \FunctionTok{destroy}\OperatorTok{()}                    \CommentTok{// Free native resources}
+\NormalTok{    EqProfile }\FunctionTok{getCurrentProfile}\OperatorTok{()}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Coefficients are computed in Java using Robert Bristow-Johnson\textquotesingle s Audio EQ Cookbook formulas. The native C++ side applies the filters using Transposed Direct Form II biquads. On ARM64, stereo float/int16/int32 processing uses NEON SIMD for \textasciitilde4x throughput.
+
+\subsubsection{EqProfile}\label{eqprofile}
+
+EQ profile data and loader.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{public} \KeywordTok{class}\NormalTok{ EqProfile }\OperatorTok{\{}
+    \BuiltInTok{String}\NormalTok{ name}\OperatorTok{;}                      \CommentTok{// "HD 600"}
+    \BuiltInTok{String}\NormalTok{ source}\OperatorTok{;}                    \CommentTok{// "oratory1990"}
+    \BuiltInTok{String}\NormalTok{ form}\OperatorTok{;}                      \CommentTok{// "over{-}ear"}
+    \DataTypeTok{double}\NormalTok{ preamp}\OperatorTok{;}                    \CommentTok{// dB (typically negative to prevent clipping)}
+    \BuiltInTok{List}\OperatorTok{\textless{}}\BuiltInTok{Filter}\OperatorTok{\textgreater{}}\NormalTok{ filters}\OperatorTok{;}
+
+    \DataTypeTok{static} \KeywordTok{class} \BuiltInTok{Filter} \OperatorTok{\{}
+        \BuiltInTok{String}\NormalTok{ type}\OperatorTok{;}                  \CommentTok{// "PK" (peaking), "LSC" (low shelf), "HSC" (high shelf)}
+        \DataTypeTok{double}\NormalTok{ fc}\OperatorTok{;}                    \CommentTok{// center frequency in Hz}
+        \DataTypeTok{double}\NormalTok{ gain}\OperatorTok{;}                  \CommentTok{// dB}
+        \DataTypeTok{double}\NormalTok{ q}\OperatorTok{;}                     \CommentTok{// Q factor}
+    \OperatorTok{\}}
+
+    \DataTypeTok{static} \KeywordTok{synchronized} \BuiltInTok{List}\OperatorTok{\textless{}}\NormalTok{EqProfile}\OperatorTok{\textgreater{}} \FunctionTok{loadAll}\OperatorTok{(}\BuiltInTok{Context}\OperatorTok{)}
+    \DataTypeTok{static}\NormalTok{ EqProfile }\FunctionTok{find}\OperatorTok{(}\BuiltInTok{Context}\OperatorTok{,} \BuiltInTok{String}\NormalTok{ name}\OperatorTok{,} \BuiltInTok{String}\NormalTok{ source}\OperatorTok{,} \BuiltInTok{String}\NormalTok{ form}\OperatorTok{)}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Profiles are stored in \texttt{assets/eq\_profiles.bin} (gzip-compressed JSON, \textasciitilde634KB compressed, \textasciitilde4.8MB uncompressed). Loaded once and cached in memory.
+
+\subsubsection{DsfParser / DffParser}\label{dsfparser--dffparser}
+
+DSD file format parsers. Used internally by \texttt{AudioEngine} but available for direct use.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{// DSF (Sony format, little{-}endian, planar blocks, LSB{-}first)}
+\NormalTok{DsfParser dsf }\OperatorTok{=} \KeywordTok{new} \FunctionTok{DsfParser}\OperatorTok{();}
+\NormalTok{dsf}\OperatorTok{.}\FunctionTok{parse}\OperatorTok{(}\NormalTok{randomAccessFile}\OperatorTok{);}
+\NormalTok{dsf}\OperatorTok{.}\FunctionTok{getSampleRate}\OperatorTok{();}         \CommentTok{// 2822400 (DSD64), 5644800 (DSD128), etc.}
+\NormalTok{dsf}\OperatorTok{.}\FunctionTok{getChannelCount}\OperatorTok{();}       \CommentTok{// 2}
+\NormalTok{dsf}\OperatorTok{.}\FunctionTok{getTotalBlocks}\OperatorTok{();}
+\NormalTok{dsf}\OperatorTok{.}\FunctionTok{readBlockPair}\OperatorTok{(}\NormalTok{leftBlock}\OperatorTok{,}\NormalTok{ rightBlock}\OperatorTok{);}  \CommentTok{// returns false at EOF}
+\NormalTok{dsf}\OperatorTok{.}\FunctionTok{seekToBlock}\OperatorTok{(}\NormalTok{blockIndex}\OperatorTok{);}
+
+\CommentTok{// DFF (Philips format, big{-}endian, interleaved, MSB{-}first)}
+\NormalTok{DffParser dff }\OperatorTok{=} \KeywordTok{new} \FunctionTok{DffParser}\OperatorTok{();}
+\NormalTok{dff}\OperatorTok{.}\FunctionTok{parse}\OperatorTok{(}\NormalTok{randomAccessFile}\OperatorTok{);}
+\CommentTok{// Same API as DsfParser}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{SignalPathInfo}\label{signalpathinfo}
+
+Data class describing the complete audio signal chain. All fields are public.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Category & Fields \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Source} & \texttt{sourceFormat}, \texttt{sourceRate}, \texttt{sourceBitDepth}, \texttt{sourceChannels}, \texttt{sourceMime} \\
+\textbf{Decode} & \texttt{codecName}, \texttt{decodedEncoding}, \texttt{isDsd}, \texttt{dsdRate}, \texttt{dsdPcmRate}, \texttt{dsdPlaybackMode} \\
+\textbf{Output} & \texttt{outputDevice}, \texttt{outputRate}, \texttt{outputBitDepth}, \texttt{outputChannels}, \texttt{uacVersion}, \texttt{usbDeviceInfo}, \texttt{isBitPerfect} \\
+\textbf{EQ} & \texttt{eqActive}, \texttt{eqProfileName} \\
+\end{longtable}
+}
+
+Quality color methods for UI: \texttt{getSourceQualityColor()}, \texttt{getDecodeQualityColor()}, \texttt{getOutputQualityColor()} return ARGB int colors (green = lossless/bit-perfect, amber = lossy/converted).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Features Deep Dive}\label{features-deep-dive}
+
+\subsubsection{Gapless Playback}\label{gapless-playback}
+
+The engine achieves true gapless playback through two mechanisms:
+
+\textbf{1. Encoder delay/padding trimming}
+
+MP3 and AAC encoders add silence at the beginning (encoder delay) and end (padding) of the audio stream. The engine reads this metadata from the container and uses \texttt{NativeGaplessDecoder} in C++ to:
+
+\begin{itemize}
+\tightlist
+\item
+  Skip the first N frames (delay) during decode
+\item
+  Hold the last N frames in a tail buffer and discard them at end-of-stream (padding)
+\end{itemize}
+
+This eliminates the brief silence that would otherwise occur between tracks.
+
+\textbf{2. Pre-decode pipeline}
+
+When you call \texttt{queueNext()}, the engine:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Creates a second \texttt{MediaExtractor} + \texttt{MediaCodec} + \texttt{NativePcmBuffer} in the background
+\item
+  Starts a \texttt{nextDecodeThread} that pre-decodes the next track into \texttt{nextPcmBuffer}
+\item
+  When the current track\textquotesingle s buffer returns EOF (-1), the output thread:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Swaps \texttt{pcmBuffer} with \texttt{nextPcmBuffer}
+  \item
+    Swaps codec pipelines
+  \item
+    Reconfigures the output if the format changed (different sample rate, etc.)
+  \item
+    Resets EQ filter state
+  \item
+    Fires \texttt{onTransitionListener}
+  \end{itemize}
+\item
+  Playback continues without any gap
+\end{enumerate}
+
+\subsubsection{USB DAC Output}\label{usb-dac-output-1}
+
+The native USB audio driver (\texttt{usb\_audio.h}/\texttt{.cpp}) implements:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{UAC 1.0 and 2.0 descriptor parsing}: automatically detects supported sample rates, bit depths, and channel counts from the device
+\item
+  \textbf{Isochronous USB transfers}: 8 concurrent transfers with 8 packets each for low-latency streaming
+\item
+  \textbf{Feedback endpoint}: reads the DAC\textquotesingle s feedback endpoint to adjust sample delivery rate, preventing buffer underrun/overrun
+\item
+  \textbf{Page-locked memory}: uses \texttt{mlock()} to prevent page faults during real-time streaming
+\item
+  \textbf{Ring buffer}: lock-free atomic ring buffer between the Java write path and USB transfer callbacks
+\item
+  \textbf{Kernel driver detach}: automatically detaches the kernel driver to take exclusive control
+\end{itemize}
+
+Supported configurations:
+
+\begin{itemize}
+\tightlist
+\item
+  Sample rates: typically 44.1kHz - 384kHz (depends on DAC)
+\item
+  Bit depths: 16, 24, 32-bit PCM
+\item
+  DSD over USB (native, not DoP)
+\end{itemize}
+
+\subsubsection{Parametric EQ}\label{parametric-eq-1}
+
+The EQ processor supports up to 10 cascaded biquad filters per profile:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Filter Type & Code & Description \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Peaking & \texttt{PK} & Boost or cut a frequency band with adjustable Q \\
+Low Shelf & \texttt{LSC} & Boost or cut all frequencies below a threshold \\
+High Shelf & \texttt{HSC} & Boost or cut all frequencies above a threshold \\
+\end{longtable}
+}
+
+Each filter has: center frequency (Hz), gain (dB), and Q factor.
+
+The processing pipeline:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Java}: computes 5 biquad coefficients {[}b0, b1, b2, a1, a2{]} per filter using Bristow-Johnson formulas
+\item
+  \textbf{C++ (NEON)}: applies filters in Transposed Direct Form II with double-precision state variables
+\item
+  \textbf{Per-channel}: each audio channel has independent filter state (up to 8 channels)
+\end{enumerate}
+
+Supported PCM formats: \texttt{ENCODING\_PCM\_FLOAT}, \texttt{ENCODING\_PCM\_16BIT}, \texttt{ENCODING\_PCM\_24BIT\_PACKED}, \texttt{ENCODING\_PCM\_32BIT}.
+
+The included \texttt{eq\_profiles.bin} asset contains hundreds of headphone correction profiles from sources like oratory1990 and crinacle.
+
+\subsubsection{DSD Support}\label{dsd-support}
+
+Direct Stream Digital files are parsed and streamed without PCM conversion when using USB output:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{DSF} (Sony): planar per-channel blocks, LSB-first (requires bit-reversal via lookup table)
+\item
+  \textbf{DFF/DSDIFF} (Philips): interleaved byte pairs, MSB-first (no bit-reversal needed)
+\end{itemize}
+
+DSD rates: DSD64 (2.8224 MHz), DSD128 (5.6448 MHz), DSD256 (11.2896 MHz).
+
+DSD audio is packed into 32-bit containers and streamed to the USB DAC. If the output doesn\textquotesingle t support DSD, it is not played (DSD-to-PCM conversion is not implemented in this library).
+
+\subsubsection{Audio Format Conversion}\label{audio-format-conversion}
+
+The \texttt{audio\_convert.h} module handles float32 to int16 conversion with TPDF (Triangular Probability Density Function) dither:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{NEON SIMD}: processes 4 samples per iteration on ARM64
+\item
+  \textbf{LCG-based dither}: fast linear congruential generator (no system entropy calls)
+\item
+  \textbf{TPDF}: sum of two uniform random values produces triangular distribution, which optimally masks quantization noise
+\end{itemize}
+
+This conversion is used automatically by \texttt{AudioTrackOutput} since Android\textquotesingle s speaker path works best with 16-bit PCM.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Threading Model}\label{threading-model}
+
+The engine uses dedicated threads for decoding and output to prevent audio glitches:
+
+\begin{verbatim}
+Main Thread
+  |
+  +--> play() / stop() / seekTo() / queueNext()
+  |
+  |    Decode Thread
+  |      MediaExtractor.readSampleData()
+  |      MediaCodec.dequeueInputBuffer() / queueInputBuffer()
+  |      MediaCodec.dequeueOutputBuffer()
+  |      NativeGaplessDecoder.processFrame()
+  |      NativePcmBuffer.write()      --+
+  |                                     |  (1MB ring buffer)
+  |    Output Thread                    |
+  |      [THREAD_PRIORITY_URGENT_AUDIO] |
+  |      NativePcmBuffer.read()      <--+
+  |      EqProcessor.process()
+  |      AudioOutput.write()
+  |
+  |    Next Decode Thread (gapless)
+  |      Pre-decodes next track into nextPcmBuffer
+  |
+  |    Seek Executor (single-thread pool)
+  |      Handles async seek for network streams
+\end{verbatim}
+
+\subsubsection{Synchronization}\label{synchronization}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Lock & Purpose \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{outputLock} & Guards \texttt{AudioOutput} access -\/- prevents concurrent writes during output switching \\
+\texttt{pauseLock} & Guards the \texttt{playing} flag -\/- pause/resume wake blocked decode and output threads \\
+\texttt{codecLock} & Guards \texttt{MediaCodec} and \texttt{MediaExtractor} access during seeks \\
+\end{longtable}
+}
+
+The \texttt{NativePcmBuffer} uses its own internal mutex + condition variables with 100ms timeouts. The decode thread blocks on write when the buffer is full; the output thread blocks on read when the buffer is empty. Flush and end-of-stream signals wake all blocked threads.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Build Details}\label{build-details}
+
+\subsubsection{Native Libraries}\label{native-libraries}
+
+The library compiles two native targets:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{\texttt{libusb1.a}} (static) -\/- vendored libusb compiled from source with Linux usbfs backend
+\item
+  \textbf{\texttt{libmatrix\_audio.so}} (shared) -\/- the JNI bridge library containing all native code
+\end{enumerate}
+
+Compiler flags: \texttt{-std=c++17\ -O3\ -funroll-loops}
+
+The shared library loads automatically via \texttt{System.loadLibrary("matrix\_audio")} in \texttt{EqProcessor}\textquotesingle s static initializer.
+
+\subsubsection{Dependencies}\label{dependencies}
+
+None. The library uses only:
+
+\begin{itemize}
+\tightlist
+\item
+  Android SDK (MediaCodec, MediaExtractor, AudioTrack, AudioFormat)
+\item
+  Android NDK (JNI, NEON intrinsics)
+\item
+  Vendored libusb (compiled from source)
+\item
+  \texttt{org.json} (bundled with Android)
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Project Structure}\label{project-structure}
+
+One shared C++ core, OS-specific IO behind two small interfaces, and a strict
+separation between \textbf{pure code} (\texttt{core/} + \texttt{backends/} + \texttt{tools/}), \textbf{the one
+heavy platform} (Android, a self-contained Gradle project under \texttt{platform/}),
+and \textbf{thin build launchers} (\texttt{scripts/}). All source lives in code folders;
+\texttt{scripts/} holds only per-OS build invocations.
+
+\begin{verbatim}
+audio_engine/
+|-- core/                           Pure C++17, std only, ZERO OS deps
+|   |-- audio_format.h              AudioFormat value type
+|   |-- audio_sink.h                AudioSink   interface (engine -> device, output)
+|   |-- audio_source.h              AudioSource interface (device -> engine, input)
+|   |-- dsp/
+|   |   |-- eq_processor.h          Biquad EQ with NEON SIMD
+|   |   |-- audio_convert.h         Float->Int16 with TPDF dither
+|   |-- buffer/
+|       |-- pcm_buffer.h            Blocking ring (mutex + CV) for decode -> output
+|       |-- ring_buffer.h           Lock-free SPSC ring, RT-safe (USB + JACK share it)
+|-- backends/                       OS/library-specific IO; each implements a core interface
+|   |-- usb/                        libusb UAC1/UAC2 driver (all platforms) + AudioSink/Source adapters
+|   |-- alsa/                       Linux: alsa_source (capture) + alsa_sink (playback)
+|   |-- jack/                       Linux: jack_source (capture) + jack_sink (playback), real libjack
+|   |-- wasapi/                     Windows (parked, Phase 3)
+|-- tools/                          Desktop smoke tools: list / capture / play (C++)
+|-- third_party/
+|   |-- libusb/                     Vendored libusb (git submodule)
+|-- cmake/
+|   |-- ae_libusb.cmake             Single libusb build definition for every platform
+|   |-- libusb_config/config.h      Desktop Linux libusb config
+|-- CMakeLists.txt                  The whole desktop build (core + backends + tools)
+|-- scripts/                        Thin build launchers only, NO source
+|   |-- linux/build.sh              Invokes the root CMake (cmake + ninja)
+|   |-- windows/build.ps1           MSVC + ninja launcher (dormant, Phase 3)
+|-- platform/
+    |-- android/                    Self-contained Android library module (Gradle + JNI)
+        |-- build.gradle
+        |-- src/main/cpp/           JNI bridges + Android CMake entry (reuses cmake/ae_libusb.cmake)
+        |-- src/main/java/com/nerio/audioengine/   Java API (MatrixPlayer, AudioEngine, ...)
+        |-- src/main/assets/eq_profiles.bin
+\end{verbatim}
+
+\subsection{Desktop Linux IO backends}\label{desktop-linux-io-backends}
+
+The desktop build (\texttt{scripts/linux/build.sh} -\textgreater{} root \texttt{CMakeLists.txt}) provides
+three full-duplex backends. Each implements the shared core interfaces ---
+\texttt{ae::AudioSource} (\texttt{configure\ -\textgreater{}\ start\ -\textgreater{}\ read\ -\textgreater{}\ stop}) for capture and
+\texttt{ae::AudioSink} (\texttt{configure\ -\textgreater{}\ start\ -\textgreater{}\ write\ -\textgreater{}\ stop}) for playback (see
+\texttt{scripts/linux/README.md} for prereqs and the smoke tools):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{USB (bit-perfect)} --- \texttt{backends/usb/usb\_audio.cpp} over libusb, straight to
+  a UAC1/UAC2 device, bypassing every OS sound layer. Playback and capture.
+\item
+  \textbf{ALSA} --- direct \texttt{hw:} device access, no sound server. \texttt{alsa\_source}
+  (capture) + \texttt{alsa\_sink} (playback).
+\item
+  \textbf{JACK2} --- a client of the \texttt{jackd} you start yourself (qjackctl); built
+  against real jack2\textquotesingle s libjack, \textbf{never pipewire-jack}. \texttt{jack\_source}
+  (capture) + \texttt{jack\_sink} (playback).
+\end{itemize}
+
+\subsection{License}\label{license}
+
+Copyright (C) 2026 nava.
+
+This library is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See the \href{LICENSE}{\texttt{LICENSE}} file for the full text.
+
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU Affero General Public License for more details.
+
+\end{document}
