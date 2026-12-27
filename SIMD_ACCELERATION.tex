@@ -47,7 +47,7 @@ In \code{dsp\_bench}: \code{packInt32Dyn} 3-byte subslot 0.475 to 0.088 ns/sampl
 \item \code{dsp\_simd\_test} (registered in CTest): each ISA against frozen scalar loops, lengths 0..130, guard bytes, NaN/inf/signed zero/ties/clipping (see the catalogue in the manual, chapter 5). Mutating one constant of a kernel makes it fail (162 and 117 mismatches).
 \item The pre-existing gates still pass with the live code routed through the kernels: \code{dsp\_null\_test} (20\,498\,565 checks), \code{requantize\_test}, \code{audio\_math\_test}, \code{gpu\_dither\_test} (the GPU result equals the CPU dither bit for bit, an oracle independent of this work), 10 of 10 CTest tests.
 \item AddressSanitizer and UndefinedBehaviorSanitizer (clang): no report in the new code.
-\item \textbf{AArch64:} the NEON kernels and the whole of \code{dsp\_null\_test} were built with the Android NDK and run under \code{qemu-aarch64}: identical, 20\,498\,565 checks, with \code{-ffp-contract=off} (what \code{src\_AudioRecorder} uses) and with the compiler default. Speed on a real ARM core was \textbf{not} measured.
+\item \textbf{AArch64:} the NEON kernels and the whole of \code{dsp\_null\_test} were built with the Android NDK and run under \code{qemu-aarch64}: identical, 20\,498\,565 checks, with \code{-ffp-contract=off} (what \code{src\_AudioRecorder} uses) and with the compiler default. Speed on a real ARM core was measured later (last section).
 \end{itemize}
 
 \section{Pre-existing findings, not changed}
@@ -58,5 +58,27 @@ In \code{dsp\_bench}: \code{packInt32Dyn} 3-byte subslot 0.475 to 0.088 ns/sampl
 \end{itemize}
 
 \section{DSD kernels (added after the first pass)}
-The DSD path was first judged memory-bound and left scalar. Measuring it showed otherwise: the scalar loops are byte-at-a-time with a data-dependent table or popcount, and the vector versions are integer-exact. Added to \code{core/dsp/simd.h}, wired into \code{DsdPackager} and \code{DsdDecoder}: bit reversal of DSF blocks (AVX2 nibble tables, NEON \code{rbit}), native 32-bit stereo packing, DoP packing with its alternating 0x05/0xFA marker for 3- and 4-byte subslots, and the 16x boxcar decimation to PCM16 (popcount by \code{pshufb}, \code{vcnt} on NEON). Mono keeps the scalar loop. Results (ns per frame or byte, \code{dsp\_simd\_bench}): bit reversal 7.5$\\times$, native pack 2.3$\\times$, DoP 4-byte 1.7$\\times$, DoP 3-byte 4.8$\\times$, decimation 58$\\times$. Tests: \code{dsp\_simd\_test} section 5 against frozen copies of the original loops, all sizes 0--140 (every tail), both subslots, three marker phases, in-place reversal, guard bytes; a mutation of one shuffle index gives 399 failures; ASan/UBSan clean; NEON identical under \code{qemu-aarch64}.
+The DSD path was first judged memory-bound and left scalar. Measuring it showed otherwise: the scalar loops are byte-at-a-time with a data-dependent table or popcount, and the vector versions are integer-exact. Added to \code{core/dsp/simd.h}, wired into \code{DsdPackager} and \code{DsdDecoder}: bit reversal of DSF blocks (AVX2 nibble tables; no NEON kernel, see the last section), native 32-bit stereo packing, DoP packing with its alternating 0x05/0xFA marker for 3- and 4-byte subslots, and the 16x boxcar decimation to PCM16 (popcount by \code{pshufb}, \code{vcnt} on NEON). Mono keeps the scalar loop. Results (ns per frame or byte, \code{dsp\_simd\_bench}): bit reversal 7.5$\\times$, native pack 2.3$\\times$, DoP 4-byte 1.7$\\times$, DoP 3-byte 4.8$\\times$, decimation 58$\\times$. Tests: \code{dsp\_simd\_test} section 5 against frozen copies of the original loops, all sizes 0--140 (every tail), both subslots, three marker phases, in-place reversal, guard bytes; a mutation of one shuffle index gives 399 failures; ASan/UBSan clean; NEON identical under \code{qemu-aarch64}.
+
+\section{Measured on a real ARM core (Cortex-A75, Motorola moto g06, Android 15, NDK 30)}
+\texttt{dsp\_simd\_test} passes on the phone (NEON identical to the frozen scalar loops) and \texttt{dsp\_simd\_bench} was run pinned to a
+Cortex-A75 core. The first measurement showed two kernels with no gain and two below 1.5; the NEON code was then tuned and the result re-measured
+(ratio NEON / scalar, after tuning):
+\begin{center}\begin{tabular}{lrl}
+\toprule
+kernel & ratio & change \\
+\midrule
+pack24 (int32 to 3-byte subslot) & 3.49 & was 2.16: 16 samples per step with \texttt{ld4}/\texttt{st3} \\
+requantize (24 and 20 bit) & 1.59, 1.60 & was 1.26: four doubles per step \\
+float to int16 with TPDF dither & 1.75 & unchanged \\
+DSD native 32-bit pack & 3.43 & unchanged \\
+DoP, 4-byte subslot & 2.65 & unchanged \\
+DoP, 3-byte subslot & 2.71 & unchanged \\
+DSD 16x decimation & 3.35 & unchanged \\
+pack32 (3 to 4-byte subslot) & 1.00 & NEON kernel \emph{removed}: the compiler vectorises the scalar loop equally \\
+DSD bit reversal & 0.99 & NEON kernel \emph{removed}: the compiler emits \texttt{rbit} on whole vectors \\
+\bottomrule
+\end{tabular}\end{center}
+The two removed kernels follow the rule of this program: a hand path stays only when it is measurably faster. On AArch64 the scalar twin is used for them.
+
 \end{document}
