@@ -38,7 +38,7 @@ In \code{dsp\_bench}: \code{packInt32Dyn} 3-byte subslot 0.475 to 0.088 ns/sampl
 \begin{itemize}[nosep]
 \item \textbf{EqProcessor (biquad cascade).} Stereo is two 64-bit lanes (already SSE2/NEON), and the cascade is a dependency chain: filter $k+1$ needs the output of filter $k$ for the same sample, and each filter needs its own previous state. Widening to 4 or 8 lanes would require reordering the floating-point operations or running filters skewed in time with extra state; the first changes the bits, the second is a rewrite for a cost of about 5 ns/sample, a few thousandths of one core at 192 kHz stereo. Not worth the risk.
 \item \textbf{TpdfQuantizer / NoiseShapedQuantizer and the 16-bit \code{Requantizer} path.} Per-channel error feedback: sequential in time, two independent channels only.
-\item \textbf{DoP/native DSD packing, FLAC/MP3 decoding, Bluetooth SBC, ring buffer.} Either memory-bound byte shuffles at a few MB/s, or third-party code (libFLAC, mpg123) that carries its own SIMD.
+\item \textbf{FLAC/MP3 decoding, Bluetooth SBC, ring buffer.} Third-party code (libFLAC, mpg123) that carries its own SIMD, or memory-bound byte moves.
 \item \textbf{AVX-512.} The kernels above already run at memory speed with AVX2; wider vectors add nothing measurable, so no AVX-512 unit was added (it would be code with no ratio to justify it).
 \end{itemize}
 
@@ -56,4 +56,7 @@ In \code{dsp\_bench}: \code{packInt32Dyn} 3-byte subslot 0.475 to 0.088 ns/sampl
 \item \code{dsp\_null\_test.cpp:747} shifts a negative value left (reported by UBSan); harmless on the supported compilers but formally undefined.
 \item Without \code{-ffp-contract=off}, the \emph{scalar} EqProcessor on AArch64 differs from its frozen copy (\code{dsp\_null\_test} fails at \code{testEqProcessor} under qemu with the default flags, with or without this work). Every ARM build of the engine must pass that flag, as \code{src\_AudioRecorder} already does.
 \end{itemize}
+
+\section{DSD kernels (added after the first pass)}
+The DSD path was first judged memory-bound and left scalar. Measuring it showed otherwise: the scalar loops are byte-at-a-time with a data-dependent table or popcount, and the vector versions are integer-exact. Added to \code{core/dsp/simd.h}, wired into \code{DsdPackager} and \code{DsdDecoder}: bit reversal of DSF blocks (AVX2 nibble tables, NEON \code{rbit}), native 32-bit stereo packing, DoP packing with its alternating 0x05/0xFA marker for 3- and 4-byte subslots, and the 16x boxcar decimation to PCM16 (popcount by \code{pshufb}, \code{vcnt} on NEON). Mono keeps the scalar loop. Results (ns per frame or byte, \code{dsp\_simd\_bench}): bit reversal 7.5$\\times$, native pack 2.3$\\times$, DoP 4-byte 1.7$\\times$, DoP 3-byte 4.8$\\times$, decimation 58$\\times$. Tests: \code{dsp\_simd\_test} section 5 against frozen copies of the original loops, all sizes 0--140 (every tail), both subslots, three marker phases, in-place reversal, guard bytes; a mutation of one shuffle index gives 399 failures; ASan/UBSan clean; NEON identical under \code{qemu-aarch64}.
 \end{document}
