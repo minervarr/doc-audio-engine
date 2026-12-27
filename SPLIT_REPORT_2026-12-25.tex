@@ -1,0 +1,87 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[margin=1.8cm]{geometry}\usepackage{fvextra}
+\title{AudioEngine: report of the split into src\_, doc\_ and test\_}\date{2026-12-25}
+\begin{document}\maketitle
+Historical record, in Spanish, as written that day: what was compared before and after, what passed, what was
+\textbf{not} tested and what was left to decide. Names and paths are those of that date and may have changed since.
+Lines about credentials and personal data were left out.
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]
+PRUEBA DE DIVISION audio_engine -> src_AudioEngine / doc_AudioEngine / test_AudioEngine   (2026-12-25)
+
+Origen: copia local ~/pkg_t30/merge/audio_engine (main f1c2d15, el mas nuevo; ae_unify esta en abe9166 y su arbol
+versionado es identico salvo lo ya incluido en merge). NO se clono nada de GitHub (repo "disabled"). Los submodulos flac/libusb
+(sin inicializar en merge) se obtuvieron como clones LOCALES de los gitdirs de ae_unify, en el mismo SHA (flac 1507800d, libusb
+d52e355d); mpg123 1.32.10 y lame 3.100 se copiaron de ae_unify (git-ignorados; initialize_files.py --check los da "present").
+Originales no tocados (musicAudioCreator sin cambios). Repos: git init -b main, 1 commit "initial import" (git_wrapper, autor nava), sin remoto ni push.
+
+1. ARBOL
+src_AudioEngine  (104 entradas versionadas, 1.5M sin submodulos)  commit 7ade2e0
+  .gitignore .gitmodules CMakeLists.txt LICENSE initialize_files.py manifest.json
+  api/(2) core/(22) backends/(50: usb alsa jack bluetooth dsd flac mp3 nava aaudio mediacodec wasapi) cmake/(4) platform/android/(13, proyecto Gradle)
+  scripts/linux/build.sh scripts/windows/build.ps1  third_party/{lame-config,mpg123-config}(3 config.h)
+  third_party/flac y third_party/libusb = SUBMODULOS (gitlinks; .gitmodules con URLs upstream xiph/flac y libusb/libusb)
+doc_AudioEngine  (27 ficheros, 252K)  commit 3e2faa4
+  CLAUDE.md (con cabecera "SPLIT LAYOUT" y tabla ruta vieja->nueva) README.md E3_inventory.tex baseline/ctest_E3.txt manual/(main.tex, refs.bib, latexmkrc, chapters/ 8)
+  proofs/(9: AeProofs.lean, AeProofs/4 .lean, lakefile.toml, lake-manifest.json, lean-toolchain, .gitignore) notes/scripts/linux/README.md notes/third_party/README.md .gitignore
+test_AudioEngine (23 ficheros, 200K)  commit 331ceca
+  CMakeLists.txt .gitignore  tests/(6: dsp_null_test dsp_bench a2dp_sbc_test requantize_test ring_buffer_test nava_decoder_test)
+  tools/(15: 9 programas smoke list_/capture_/play_wav_*, bt_stream_probe, wav_reader.h wav_writer.h, check_test_catalog.py, lean_check.sh)
+Cuentas: original 152 versionados = 104+27+23 -2 (.gitignore nuevos de doc y test) -1 (CMakeLists nuevo de test) +1 (git_wrapper no copiado).
+Nada anidado entre los tres. Lo unico "anidado" son los submodulos dentro de src (reglamentario).
+
+2. QUE VA DONDE
+- src: solo lo necesario para compilar las bibliotecas ae_core/ae_usb/ae_alsa/ae_jack/ae_bluetooth/ae_flac/ae_mp3/ae_dsd/ae_nava/ae_aaudio y el Gradle de Android. CMakeLists
+  reducido: quitados el bloque DSP tests/bench, los metacests, las tools smoke (AUDIO_ENGINE_BUILD_TOOLS desaparece) y el add_test de nava; las opciones
+  AUDIO_ENGINE_BUILD_DECODERS y AE_NAVA_DIR (cache) siguen en src. Nombres de target iguales. build.sh/build.ps1: solo se quito la mencion de tools/ y la lista de binarios.
+- Como compilar src: git submodule update --init (libusb, flac); python3 initialize_files.py (mpg123+LAME); cmake -S src_AudioEngine. Sin flac/mpg123 degrada con WARNING como antes.
+- LICENSE: EXISTE (GNU AGPLv3) y esta solo en src. manifest.json dice "license": "UNLICENSED" (inconsistente con LICENSE; no lo toque).
+- test: CMakeLists de nivel superior nuevo: variable cache AE_SRC_DIR (por defecto ${CMAKE_CURRENT_SOURCE_DIR}/../src_AudioEngine; FATAL_ERROR claro si falta, probado con
+  -DAE_SRC_DIR=/nonexistent) y AE_DOC_DIR (por defecto ../doc_AudioEngine; si falta: WARNING y audio_catalog_check/audio_lean_proofs FALLAN con mensaje claro). add_subdirectory del
+  motor, registra los 7 tests + nava_decoder_test solo si hay target ae_nava (AE_NAVA_DIR). Build type por defecto Debug (en el original los tests solo existian en Debug; ahora no hay bloque
+  condicionado a Debug: se registran siempre). check_test_catalog.py (ruta por defecto al hermano doc_) y lean_check.sh (acepta ruta; por defecto ../doc_AudioEngine/proofs) editados.
+  tools smoke: se compilan en test_ (solo Linux), igual que antes con AUDIO_ENGINE_BUILD_TOOLS.
+- doc: .tex, manual, Lean, baseline, CLAUDE.md, README. Se aplano docs/ (manual/ y baseline/ en la raiz, como en el piloto). Ediciones: cap. 04 del manual (comandos nuevos, rutas),
+  CLAUDE.md (cabecera de equivalencias), README.md (aviso). El resto del manual/CLAUDE.md conserva rutas viejas (historico).
+
+3. CTEST (Debug, Ninja, mismo host; original = copia scratch del arbol versionado + submodulos y librerias MP3)
+test                  original sin NAVA | split sin NAVA | original con NAVA | split con NAVA
+nava_decoder_test     (no registrado)   | (no registrado)| Passed 204.7 s     | Passed 210.9 s
+dsp_null_test         Passed            | Passed         | Passed             | Passed        (20 498 565 checks en original y en split)
+dsp_bench             Passed            | Passed         | Passed             | Passed
+a2dp_sbc_test         Passed            | Passed         | Passed             | Passed
+requantize_test       Passed            | Passed         | Passed             | Passed
+ring_buffer_test      Passed            | Passed         | Passed             | Passed
+audio_catalog_check   Passed            | Passed         | Passed             | Passed
+audio_lean_proofs     Passed            | Passed         | Passed             | Passed
+Totales: 7/7 vs 7/7 (sin NAVA); 8/8 vs 8/8 (con NAVA). Mismo conjunto y mismos resultados. El build del split dio 124 pasos Ninja igual que el original (sin NAVA).
+src solo (cmake -S src_AudioEngine): configura y compila 9 bibliotecas .a sin error.
+Logs: ~/pkg_t30/split/_scratch/log_{orig,split}_*.txt
+
+4. DOCS: manual compilado en copia privada con latexmk -lualatex (original y split): rc=0 ambos, main.pdf, 205 lineas "Warning" en ambos (120 son "Suppressing empty link", preexistentes).
+   Nota: "latexmk main.tex" a secas usa pdflatex y falla en el original tambien; hay que usar -lualatex (el latexmkrc pone pdf_mode=4 pero no se aplica con esta version/config).
+   latexmkrc conserva la ruta absoluta a la clase apa7x (~/code/minervarr/latexApaSeveTemplate/tex), sin tocar.
+
+6. DECISIONES A CONFIRMAR / SIN CLASIFICAR
+ a) git_wrapper (binario ELF de ~50K versionado en la raiz del original): NO copiado a ningun repo (es la herramienta del sistema /usr/bin/git_wrapper). Unico fichero sin repo.
+ b) Submodulos en src: gitlinks + .gitmodules; en el repo recien creado aparecen como "-" (no inicializados) hasta `git submodule update --init`, que clonara de upstream. Los clones locales
+    de trabajo estan presentes con su .git propio (no versionados, solo el gitlink). Alternativa: vendorizar el codigo (no recomendado, +8M).
+ c) mpg123/lame: siguen git-ignorados y bajados por initialize_files.py (en src, pues compilar los necesita).
+ d) README.md raiz, scripts/linux/README.md y third_party/README.md: a doc (regla "src sin README"). Pero initialize_files.py y los mensajes de CMake remiten a third_party/README.md.
+ e) tools smoke y benchmark (dsp_bench): en test. Alternativa: tools de dispositivo en src como herramientas de usuario.
+ f) Debug por defecto en test_ y tests sin condicion de Debug. Confirmar.
+ g) Los tests meta dependen de doc_ (fallan si falta, no se saltan). Confirmar si prefiere SKIP.
+ h) manifest.json (UNLICENSED vs LICENSE AGPL) y rutas "third_party/..." de manifest.json: en src; inconsistencia previa, pendiente de decision del autor.
+ i) platform/android: va en src completo (Gradle + CMake + eq_profiles.bin + gradle-wrapper.jar). No se probo la compilacion Android (no se probo antes tampoco).
+ j) CLAUDE.md: en doc con cabecera; el cuerpo sigue con rutas viejas y dice "no ctest" (desfasado desde antes).
+
+7. CONSUMIDORES (Matrix_Player, VideoPlayer, simpleClock, whisper_ui_cpp, audio_recorder, camera-phone-desktop): no los inspeccione; por el diseno del motor habria que cambiar
+ - la ruta del submodulo/clon "audio_engine" -> repo src_AudioEngine (mismos subdirectorios core/ backends/ api/ cmake/ third_party/ platform/, misma raiz de CMake y mismos targets ae_*);
+   actualizar .gitmodules y cualquier add_subdirectory/include() con ../audio_engine o third_party/audio_engine.
+ - quien usara tests/, tools/, docs/ o proofs/ del motor (p. ej. dsp_null_test como puerta de cambios, wav_reader.h/wav_writer.h de tools/) -> ahora en test_AudioEngine.
+ - AE_NAVA_DIR sigue igual (opcion de src); la ruta de musicAudioCreator no cambia.
+ - Quien dependa de AUDIO_ENGINE_BUILD_TOOLS o de los binarios list_*/capture_*/play_wav_*: ahora se construyen desde test_AudioEngine.
+ - Si un consumidor compila el motor como subproyecto y el motor trae submodulos, debe hacer git submodule update --init dentro de src_AudioEngine (flac, libusb) y ejecutar initialize_files.py.
+ - Los tests dejan de estar en el arbol que consumen: ya no corren dsp_null_test & co al compilar el motor embebido.
+
+\end{Verbatim}
+\end{document}
