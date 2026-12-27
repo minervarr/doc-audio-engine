@@ -1,0 +1,48 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\title{AudioEngine: hand-written AVX2 assembly against intrinsics}
+\date{2026-12-27}
+\begin{document}
+\maketitle
+\section{Method}
+The nine x86-64 kernels of \texttt{src\_AudioEngine/include/core/dsp/simd.h} (pack24, pack32, requantize, dither, DSD bit
+reversal, DSD native pack, DoP 4-byte and 3-byte, DSD 16x decimation) have a GAS twin in
+\texttt{test\_AudioEngine/asm/dsp\_avx2.S} (Intel syntax, SysV ABI), built only with \texttt{-DAE\_ASM\_EXPERIMENT=ON}. No
+\texttt{.S} is in any \texttt{src\_} repo and \texttt{src\_AudioEngine} is not touched. Float kernels use separate multiply and add (no FMA), as the
+scalar contract requires.
+
+\textbf{Correctness} (\texttt{asm\_dsp\_test}): for every length 0--300 the assembly returns the same item count and the same
+bytes as the intrinsic kernel and, completed with the scalar tail, as the scalar twin; guard bytes after each output are
+untouched; edge cases: NaN, $\pm\infty$, $10^{\pm300}$, exact $.5$ ties and saturation (requantize at 8/20/24/31 bits), random
+dither states with the final LCG state compared, DoP marker phases 0, 1, 7, 100. Four deliberate mutations of the \texttt{.S}
+were detected (142 to 1188 failures); a fifth (comparison predicate \texttt{ORD} changed to \texttt{EQ}) is semantically equivalent
+for NaN detection and correctly passes.
+
+\textbf{Speed} (\texttt{asm\_dsp\_bench}, Release \texttt{-O3}, i7-11800H): ns per element, median of 11 repetitions of at least
+40 ms, same buffers. Ratio = intrinsics / assembly (above 1 means assembly is faster).
+
+\section{Results}
+\begin{tabular}{lrrrrrr}
+\toprule
+kernel & \multicolumn{3}{c}{4096 elements (L1)} & \multicolumn{3}{c}{1 Mi elements} \\
+ & intr. & asm & ratio & intr. & asm & ratio \\
+\midrule
+pack24 & 0.0582 & 0.0713 & 0.82 & 0.1242 & 0.1243 & 1.00 \\
+pack32 & 0.0684 & 0.0715 & 0.96 & 0.1357 & 0.1344 & 1.01 \\
+requantize 24 & 0.2099 & 0.2120 & 0.99 & 0.2471 & 0.2496 & 0.99 \\
+dither & 0.4374 & 0.4313 & 1.01 & 0.4339 & 0.4270 & 1.02 \\
+DSD bit reversal & 0.0166 & 0.0251 & 0.66 & 0.0364 & 0.0362 & 1.00 \\
+DSD native pack & 0.1293 & 0.1292 & 1.00 & 0.2911 & 0.2953 & 0.99 \\
+DoP 4-byte & 0.1589 & 0.1626 & 0.98 & 0.2292 & 0.2302 & 1.00 \\
+DoP 3-byte & 0.1948 & 0.2216 & 0.88 & 0.2188 & 0.2276 & 0.96 \\
+DSD decimate16 & 0.1122 & 0.1340 & 0.84 & 0.1499 & 0.1584 & 0.95 \\
+\bottomrule
+\end{tabular}
+
+\section{Conclusion per kernel}
+No kernel reaches 1.10$\times$. pack24, pack32, requantize, dither, bit reversal, native pack and DoP 4-byte are tied with the
+intrinsics (within about 2\% at 1 Mi elements, memory-bound). At L1 sizes the intrinsic versions are \emph{faster} for pack24 (0.82),
+DSD bit reversal (0.66), DoP 3-byte (0.88) and decimate16 (0.84), reproducibly over repeated runs: the compiler unrolls the
+loops and schedules loads earlier than the one-step-per-iteration assembly. Decision: the intrinsic code stays; no assembly goes to \texttt{src\_}.
+\end{document}
