@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}\usepackage{booktabs}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{AudioEngine --- run-time dispatched SIMD for the PCM conversion paths}\author{Doc\_AudioEngine}\date{2026-12-27}
+\begin{document}\maketitle
+
+\section{Rule}
+This engine is defined by bits, not by tolerance: the Lean model, \code{dsp\_null\_test} (frozen copies of the old code, 20\,498\,565 checks) and \code{gpu\_dither\_test} (the GPU against the CPU) all demand identical output. So an accelerated path is accepted only if it returns \emph{exactly} the bits of the scalar loop it replaces, and only if it is at least $1.5\times$ faster. Nothing here is ``almost the same''.
+
+\section{What was added}
+\code{include/core/dsp/simd.h}, header only (the library \code{ae\_core} is an interface library, so there is no \code{.cpp} to put it in). Each kernel has a scalar twin and an AVX2 and a NEON version; \code{ae::simd::active()} picks the best the CPU offers (\code{\_\_builtin\_cpu\_supports} on x86-64; NEON is mandatory on AArch64), and \code{ae::simd::force()} pins one for tests and benchmarks. The x86 kernels use per-function \code{target("avx2")} attributes, so the build adds no \code{-mavx2} and the same binary runs on any x86-64.
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule
+kernel & replaces & wired into\\\midrule
+\code{pack24\_from\_i32} & USB packing, 32-bit samples to 3-byte subslots & \code{usb\_pack.h} \code{packInt32<3>}\\
+\code{pack32\_from\_i24} & USB packing, 24-bit samples to 4-byte subslots & \code{usb\_pack.h} \code{packInt24<4>}\\
+\code{requantize\_plain} & \code{Requantizer} for every depth except 16 and 32 & \code{requantize.h}\\
+\code{float\_to\_int16\_dither} & float to 16-bit with TPDF dither & \code{audio\_convert.h} (Android \code{aaudio\_sink})\\\bottomrule
+\end{tabular}\end{center}
+Also: \code{packInt24<3>} (24-bit packed into a 3-byte subslot) is the identity on bytes and is now a \code{memcpy}.
+
+\paragraph{The dither is the interesting one.} The generator is a linear congruential recurrence, so lane $j$ of a vector starts from the state advanced $2j$ single steps and the vector advances $2L$ steps per iteration with the jump-ahead constants (the same identity the Lean file proves as \code{jump2}). Eight (AVX2) or four (NEON) samples are therefore produced per step while the sequence of dither values, and the generator state left after the call, are exactly those of one \code{nextTPDF()} per sample.
+
+\section{Fused multiply-add: the bit-exactness trap}
+A fused multiply-add rounds once where \code{a*b+c} as two operations rounds twice. x86 builds without \code{-mfma} never fuse; AArch64 compilers fuse by default (clang \code{-ffp-contract=on}, GCC \code{=fast}). The engine's results are those \emph{without} fusion (x86, GPU, Lean). The dither loops therefore switch contraction off for themselves (\code{clang fp contract(off)} / GCC \code{optimize("fp-contract=off")}); the x86 target strings do not include \code{fma}. This was found, not assumed: with the scalar reference left fusable, the NEON kernel and the scalar tail differed by one sample on an AArch64 run under qemu, exactly the inconsistency the original code had between its NEON body and its scalar tail.
+
+\section{Measured (Intel i7-11800H, AVX2, GCC, \code{-O3}, \code{dsp\_simd\_bench})}
+\begin{center}\begin{tabular}{@{}lrrr@{}}\toprule
+kernel & scalar ns/sample & AVX2 ns/sample & ratio\\\midrule
+pack 32 to 24 (USB 3-byte subslot) & 0.452 & 0.078 & 5.8\\
+pack 24 to 32 (USB 4-byte subslot) & 0.583 & 0.077 & 7.6\\
+requantize 24-bit & 0.700 & 0.211 & 3.3\\
+requantize 20-bit & 0.699 & 0.211 & 3.3\\
+float to int16, TPDF dither & 1.879 & 0.442 & 4.3\\\bottomrule
+\end{tabular}\end{center}
+In \code{dsp\_bench}: \code{packInt32Dyn} 3-byte subslot 0.475 to 0.088 ns/sample, \code{packInt24Dyn} 3-byte 0.796 to 0.040.
+
+\section{What was deliberately not accelerated}
+\begin{itemize}[nosep]
+\item \textbf{EqProcessor (biquad cascade).} Stereo is two 64-bit lanes (already SSE2/NEON), and the cascade is a dependency chain: filter $k+1$ needs the output of filter $k$ for the same sample, and each filter needs its own previous state. Widening to 4 or 8 lanes would require reordering the floating-point operations or running filters skewed in time with extra state; the first changes the bits, the second is a rewrite for a cost of about 5 ns/sample, a few thousandths of one core at 192 kHz stereo. Not worth the risk.
+\item \textbf{TpdfQuantizer / NoiseShapedQuantizer and the 16-bit \code{Requantizer} path.} Per-channel error feedback: sequential in time, two independent channels only.
+\item \textbf{DoP/native DSD packing, FLAC/MP3 decoding, Bluetooth SBC, ring buffer.} Either memory-bound byte shuffles at a few MB/s, or third-party code (libFLAC, mpg123) that carries its own SIMD.
+\item \textbf{AVX-512.} The kernels above already run at memory speed with AVX2; wider vectors add nothing measurable, so no AVX-512 unit was added (it would be code with no ratio to justify it).
+\end{itemize}
+
+\section{Verification}
+\begin{itemize}[nosep]
+\item \code{dsp\_simd\_test} (registered in CTest): each ISA against frozen scalar loops, lengths 0..130, guard bytes, NaN/inf/signed zero/ties/clipping (see the catalogue in the manual, chapter 5). Mutating one constant of a kernel makes it fail (162 and 117 mismatches).
+\item The pre-existing gates still pass with the live code routed through the kernels: \code{dsp\_null\_test} (20\,498\,565 checks), \code{requantize\_test}, \code{audio\_math\_test}, \code{gpu\_dither\_test} (the GPU result equals the CPU dither bit for bit, an oracle independent of this work), 10 of 10 CTest tests.
+\item AddressSanitizer and UndefinedBehaviorSanitizer (clang): no report in the new code.
+\item \textbf{AArch64:} the NEON kernels and the whole of \code{dsp\_null\_test} were built with the Android NDK and run under \code{qemu-aarch64}: identical, 20\,498\,565 checks, with \code{-ffp-contract=off} (what \code{src\_AudioRecorder} uses) and with the compiler default. Speed on a real ARM core was \textbf{not} measured.
+\end{itemize}
+
+\section{Pre-existing findings, not changed}
+\begin{itemize}[nosep]
+\item \code{floatToInt16Dither} converts with \code{static\_cast<int32\_t>(float)}, undefined for NaN and $|x|\ge 2^{31}$; on x86 it yields \code{INT\_MIN} (clamped to $-32768$), on ARM it saturates. The engine feeds samples already within about $\pm1$. The test does not exercise that range.
+\item \code{dsp\_null\_test.cpp:747} shifts a negative value left (reported by UBSan); harmless on the supported compilers but formally undefined.
+\item Without \code{-ffp-contract=off}, the \emph{scalar} EqProcessor on AArch64 differs from its frozen copy (\code{dsp\_null\_test} fails at \code{testEqProcessor} under qemu with the default flags, with or without this work). Every ARM build of the engine must pass that flag, as \code{src\_AudioRecorder} already does.
+\end{itemize}
+\end{document}
